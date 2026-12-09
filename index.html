@@ -253,7 +253,7 @@ const DICT={
   ar:{
     nav_dashboard:'لوحة التحكم', nav_reports:'التقارير والتحليلات', nav_questions:'بنك الأسئلة', nav_employees_teams:'الموظفون والفرق',
     nav_assign:'إسناد الاختبارات', nav_results:'النتائج', nav_wrong:'الإجابات الخاطئة', nav_review:'إدارة الاختبارات',
-    nav_review_results:'مراجعة الإجابات', nav_grading:'تصحيح الاختبار', nav_messages:'مراسلات', nav_suggestions:'اقتراحات الأسئلة', nav_settings:'الإعدادات',
+    nav_review_results:'مراجعة الإجابات', nav_grading:'تصحيح الاختبار', nav_messages:'مراسلات', nav_suggestions:'اقتراحات الأسئلة', nav_activity:'سجل العمليات', nav_settings:'الإعدادات',
     nav_my_exams:'اختباراتي', nav_my_results:'نتائجي السابقة', nav_my_profile:'تعديل بياناتي', nav_suggest_question:'اقترح سؤال',
     admin_label:'مدير النظام', logout:'تسجيل الخروج', toggle_lang:'English',
     login_title:'تسجيل الدخول', save:'حفظ', cancel:'إلغاء', delete:'حذف', add:'إضافة', search_ph:'بحث...', send:'إرسال', edit:'تعديل',
@@ -454,7 +454,7 @@ const DICT={
   en:{
     nav_dashboard:'Dashboard', nav_reports:'Reports & Analytics', nav_questions:'Question Bank', nav_employees_teams:'Employees & Teams',
     nav_assign:'Assign Exams', nav_results:'Results', nav_wrong:'Wrong Answers', nav_review:'Manage Exams',
-    nav_review_results:'Review Answers', nav_grading:'Grade Exams', nav_messages:'Messages', nav_suggestions:'Question Suggestions', nav_settings:'Settings',
+    nav_review_results:'Review Answers', nav_grading:'Grade Exams', nav_messages:'Messages', nav_suggestions:'Question Suggestions', nav_activity:'Activity Log', nav_settings:'Settings',
     nav_my_exams:'My Exams', nav_my_results:'My Results', nav_my_profile:'Edit My Profile', nav_suggest_question:'Suggest a Question',
     admin_label:'Admin', logout:'Log out', toggle_lang:'العربية',
     login_title:'Sign In', save:'Save', cancel:'Cancel', delete:'Delete', add:'Add', search_ph:'Search...', send:'Send', edit:'Edit',
@@ -676,21 +676,238 @@ async function listAll(name){
     return res.docs ? res.docs.map(d=>({id:d.id,...(d.data()||{})})) : [];
   }catch(e){ console.error(e); return []; }
 }
-async function setDoc(name,id,data){
+// ================= Activity Log (سجل العمليات) — core =================
+// Every write that goes through setDoc/updDoc/delDoc is recorded automatically (append-only, server timestamp).
+// logActivity() can also be called directly for any future action: logActivity({type,targetId,targetName,oldValue,newValue,desc:[ar,en],reason})
+const AL_COL='activityLogs';
+const AL_SKIP=new Set(['notifications','activityLogs']);
+const AL_SECRET=/pass|pwd|token|secret|^code$/i;
+const AL_OMIT=new Set(['answers']);
+const AL_TYPES={
+ 'auth.login':{cat:'auth',ar:'تسجيل دخول',en:'Login'},
+ 'auth.logout':{cat:'auth',ar:'تسجيل خروج',en:'Logout'},
+ 'auth.login_failed':{cat:'auth',ar:'محاولة دخول فاشلة',en:'Failed login'},
+ 'employee.create':{cat:'users',ar:'إضافة موظف',en:'Add employee'},
+ 'employee.update':{cat:'users',ar:'تعديل بيانات موظف',en:'Edit employee'},
+ 'employee.delete':{cat:'users',ar:'حذف موظف',en:'Delete employee'},
+ 'employee.dept_change':{cat:'users',ar:'تغيير قسم موظف',en:'Change employee department'},
+ 'employee.leader_change':{cat:'users',ar:'تغيير قائد فريق الموظف',en:'Change employee team leader'},
+ 'employee.profile_update':{cat:'users',ar:'تعديل الموظف لبياناته',en:'Employee edited own profile'},
+ 'employee.bulk_update':{cat:'users',ar:'تعديل جماعي للموظفين',en:'Bulk employee update'},
+ 'leader.create':{cat:'users',ar:'إضافة قائد فريق',en:'Add team leader'},
+ 'leader.update':{cat:'users',ar:'تعديل قائد فريق',en:'Edit team leader'},
+ 'leader.delete':{cat:'users',ar:'حذف قائد فريق',en:'Delete team leader'},
+ 'leader.credential_change':{cat:'users',ar:'تغيير رمز دخول قائد',en:'Change leader login code'},
+ 'leader.dept_change':{cat:'users',ar:'تغيير قسم قائد',en:'Change leader department'},
+ 'question.create':{cat:'questions',ar:'إنشاء سؤال',en:'Create question'},
+ 'question.update':{cat:'questions',ar:'تعديل سؤال',en:'Edit question'},
+ 'question.delete':{cat:'questions',ar:'حذف سؤال',en:'Delete question'},
+ 'question.category_change':{cat:'questions',ar:'تغيير تصنيف/قسم سؤال',en:'Change question category'},
+ 'question.correct_change':{cat:'questions',ar:'تعديل الإجابة الصحيحة',en:'Change correct answer'},
+ 'exam.create':{cat:'exams',ar:'إنشاء اختبار',en:'Create exam'},
+ 'exam.update':{cat:'exams',ar:'تعديل اختبار',en:'Edit exam'},
+ 'exam.delete':{cat:'exams',ar:'حذف اختبار',en:'Delete exam'},
+ 'exam.publish':{cat:'exams',ar:'نشر اختبار',en:'Publish exam'},
+ 'exam.unpublish':{cat:'exams',ar:'إيقاف نشر اختبار',en:'Unpublish exam'},
+ 'exam.settings_change':{cat:'exams',ar:'تغيير مدة/درجة نجاح الاختبار',en:'Change exam duration/pass score'},
+ 'assignment.assign':{cat:'assignments',ar:'إسناد اختبار',en:'Assign exam'},
+ 'assignment.reassign':{cat:'assignments',ar:'إعادة إسناد',en:'Re-assign exam'},
+ 'assignment.cancel':{cat:'assignments',ar:'إلغاء إسناد',en:'Cancel assignment'},
+ 'assignment.status_change':{cat:'assignments',ar:'تغيير حالة الإسناد',en:'Change assignment status'},
+ 'assignment.complete':{cat:'assignments',ar:'إغلاق الإسناد بعد التصحيح',en:'Assignment closed after grading'},
+ 'exam.submit':{cat:'results',ar:'تسليم اختبار',en:'Exam submitted'},
+ 'result.delete':{cat:'results',ar:'حذف نتيجة',en:'Delete result'},
+ 'grading.grade':{cat:'grading',ar:'تصحيح اختبار',en:'Grade exam'},
+ 'grading.score_edit':{cat:'grading',ar:'تعديل درجة/نتيجة سابقة',en:'Edit score/previous result'},
+ 'result.approve':{cat:'grading',ar:'اعتماد نتيجة',en:'Approve result'},
+ 'result.reject':{cat:'grading',ar:'رفض نتيجة',en:'Reject result'},
+ 'message.send':{cat:'messages',ar:'إرسال رسالة',en:'Send message'},
+ 'message.update':{cat:'messages',ar:'تعديل رسالة',en:'Edit message'},
+ 'message.delete':{cat:'messages',ar:'حذف رسالة',en:'Delete message'},
+ 'suggestion.create':{cat:'messages',ar:'إنشاء اقتراح سؤال',en:'Create question suggestion'},
+ 'suggestion.update':{cat:'messages',ar:'تعديل اقتراح',en:'Edit suggestion'},
+ 'suggestion.reply':{cat:'messages',ar:'الرد على اقتراح',en:'Reply to suggestion'},
+ 'suggestion.accept':{cat:'messages',ar:'قبول اقتراح وإضافته للبنك',en:'Accept suggestion'},
+ 'suggestion.delete':{cat:'messages',ar:'حذف اقتراح',en:'Delete suggestion'},
+ 'settings.password_change':{cat:'settings',ar:'تغيير كلمة مرور المدير',en:'Change admin password'},
+ 'settings.update':{cat:'settings',ar:'تغيير إعدادات النظام',en:'Change system settings'},
+ 'settings.language_change':{cat:'settings',ar:'تغيير اللغة',en:'Change language'},
+ 'settings.wipe_data':{cat:'settings',ar:'حذف جماعي للبيانات',en:'Wipe data'},
+ 'data.export':{cat:'data',ar:'تصدير بيانات',en:'Data export'}
+};
+const AL_CATS={auth:['الدخول والخروج','Sign-in/out'],users:['المستخدمون','Users'],questions:['بنك الأسئلة','Question bank'],exams:['الاختبارات','Exams'],assignments:['الإسناد','Assignments'],grading:['التصحيح','Grading'],results:['النتائج','Results'],messages:['المراسلات والاقتراحات','Messages & suggestions'],settings:['الإعدادات','Settings'],data:['استيراد/تصدير','Import/Export'],other:['أخرى','Other']};
+const alRecent=new Map();
+let alLeadersCache={t:0,map:{}};
+
+function alClean(v,d){
+  d=d||0;
+  if(v===undefined||v===null) return null;
+  if(d>4) return '[…]';
+  if(typeof v==='string') return v.length>1000? v.slice(0,1000)+'…' : v;
+  if(typeof v==='number'||typeof v==='boolean') return v;
+  if(Array.isArray(v)) return v.slice(0,50).map(x=>Array.isArray(x)?JSON.stringify(x):alClean(x,d+1));
+  if(typeof v==='object'){
+    if(typeof v.toMillis==='function') return v.toMillis();
+    const o={};
+    for(const k of Object.keys(v)){ o[k]= AL_OMIT.has(k)?'[omitted]' : AL_SECRET.test(k)?'[محجوب]' : alClean(v[k],d+1); }
+    return o;
+  }
+  return String(v);
+}
+function alPath(o,p){ if(!o) return undefined; if(Object.prototype.hasOwnProperty.call(o,p)) return o[p]; return p.split('.').reduce((x,k)=>x==null?undefined:x[k],o); }
+const alEq=(a,b)=>JSON.stringify(a===undefined?null:a)===JSON.stringify(b===undefined?null:b);
+const alShort=(s,n)=>{ s=String(s==null?'':s).replace(/<[^>]+>/g,''); return s.length>n? s.slice(0,n)+'…' : s; };
+async function alLeaderName(id){
+  if(!id||id==='admin'||!db) return '';
+  if(Date.now()-alLeadersCache.t>60000){ const ls=await listAll('teamLeaders'); alLeadersCache={t:Date.now(),map:Object.fromEntries(ls.map(l=>[l.id,l.name]))}; }
+  return alLeadersCache.map[id]||'';
+}
+async function alEmp(id){ if(!id||id==='team'||id==='all'||!db) return null; try{ const d=await db.collection('employees').doc(id).get(); return d.exists?{id,...d.data()}:null; }catch(e){ return null; } }
+async function alExamName(id){ if(!id||!db) return ''; try{ const d=await db.collection('exams').doc(id).get(); return d.exists?(d.data().name||''):''; }catch(e){ return ''; } }
+function alActor(){
+  const s=state.session;
+  if(!s) return {id:'anonymous',name:'—',role:'guest',dept:'',teamLeaderId:''};
+  if(s.role==='admin') return {id:'admin',name:'المدير',role:'admin',dept:'',teamLeaderId:''};
+  if(s.role==='leader') return {id:s.id,name:s.name||'',role:'leader',dept:s.department||'',teamLeaderId:s.id};
+  return {id:s.id,name:s.name||'',role:'employee',dept:s.dept||'',teamLeaderId:s.teamLeaderId||''};
+}
+// Append-only: only .set() on a brand-new random id is ever used. Never throws (logging must not break the app).
+async function logActivity(o){
+  try{
+    if(!db||!o||!o.type) return false;
+    const a=o.actor||alActor();                       // resolved synchronously, before any await
+    const info=AL_TYPES[o.type]||{cat:'other'};
+    const oldV=alClean(o.oldValue), newV=alClean(o.newValue);
+    const status=o.status||'success';
+    const key=[a.id,o.type,o.targetId||'',status,JSON.stringify(newV)].join('|');
+    const now=Date.now(), last=alRecent.get(key);
+    if(last && now-last<3000) return false;           // same operation fired twice (double click / retry)
+    alRecent.set(key,now);
+    if(alRecent.size>200) for(const [k,t] of alRecent) if(now-t>10000) alRecent.delete(k);
+    const dept=(o.dept!==undefined?o.dept:a.dept)||'', tl=(o.teamLeaderId!==undefined?o.teamLeaderId:a.teamLeaderId)||'';
+    const scopes=new Set();
+    if(dept) scopes.add('dept:'+dept);
+    if(tl) scopes.add('leader:'+tl);
+    if(a.role==='leader'){ scopes.add('leader:'+a.id); if(a.dept) scopes.add('dept:'+a.dept); }
+    const team=tl? await alLeaderName(tl):'';
+    const id=uid()+Math.random().toString(36).slice(2,6);
+    const desc=o.desc||[(AL_TYPES[o.type]||{}).ar||o.type,(AL_TYPES[o.type]||{}).en||o.type];
+    await db.collection(AL_COL).doc(id).set({
+      logId:id, actorId:a.id, actorName:a.name||'', actorRole:a.role,
+      type:o.type, category:info.cat, targetId:o.targetId||'', targetName:o.targetName||'',
+      dept, teamLeaderId:tl, team, scopes:[...scopes],
+      ts:firebase.firestore.FieldValue.serverTimestamp(), clientTs:now,
+      status, oldValue:oldV, newValue:newV,
+      description:desc[0]||'', descriptionEn:desc[1]||desc[0]||'', reason:o.reason||'', lang
+    });
+    return true;
+  }catch(e){ console.error('activity log failed',e); return false; }
+}
+function alLogExport(what,n){ logActivity({type:'data.export',targetName:what,newValue:n!=null?{records:n}:null,desc:['تصدير بيانات: '+what,'Data export: '+what]}); }
+
+// Builds the log record for a write by comparing with the document as it is in Firestore right now.
+async function alBuildCtx(col,op,id,data,meta){
+  meta=meta||{};
+  if(meta.silent||AL_SKIP.has(col)||!db) return null;
+  let old=null; try{ const d=await db.collection(col).doc(id).get(); old=d.exists?d.data():null; }catch(e){}
+  if(op==='delete'&&!old) return null;
+  const keys=data?Object.keys(data):[];
+  const isNew=op!=='delete'&&!old;
+  const changed= op==='delete'?[]: isNew?keys: keys.filter(k=>!alEq(alPath(old,k),data[k]));
+  if(op!=='delete'&&!isNew&&!changed.length) return null;   // nothing really changed: not an operation
+  const after= op==='delete'?old:Object.assign({},old||{},data||{});
+  const has=k=>changed.includes(k);
+  let type='',dept='',tl='',targetName='',tail='',extraOld={},extraNew={};
+  const nm=alShort((after&&(after.name||after.subject||after.text))||id,80);
+  switch(col){
+    case 'employees':
+      dept=after.dept||''; tl=after.teamLeaderId||''; targetName=nm;
+      if(isNew) type='employee.create'; else if(op==='delete') type='employee.delete';
+      else if(has('dept')) type='employee.dept_change'; else if(has('teamLeaderId')) type='employee.leader_change';
+      else type=(state.session&&state.session.role==='employee'&&state.session.id===id)?'employee.profile_update':'employee.update';
+      break;
+    case 'teamLeaders':
+      dept=after.department||''; tl=id; targetName=nm;
+      type= isNew?'leader.create' : op==='delete'?'leader.delete' : has('code')?'leader.credential_change' : has('department')?'leader.dept_change' : 'leader.update';
+      break;
+    case 'questions':
+      dept=after.category||''; targetName=nm;
+      if(isNew) type='question.create'; else if(op==='delete') type='question.delete';
+      else if(has('correct')) type='question.correct_change'; else if(has('category')) type='question.category_change'; else type='question.update';
+      if(has('correct')&&old){ try{ extraOld.correctText=formatCorrectText(old); extraNew.correctText=formatCorrectText(after); }catch(e){} }
+      break;
+    case 'exams':
+      dept=after.dept||''; tl=(after.createdBy&&after.createdBy!=='admin')?after.createdBy:''; targetName=nm;
+      if(isNew){ type='exam.create'; if(after.active) tail=' (منشور)'; }
+      else if(op==='delete') type='exam.delete';
+      else if(changed.every(k=>k==='active'||k==='draft')) type=after.active?'exam.publish':'exam.unpublish';
+      else if(has('duration')||has('passScore')) type='exam.settings_change';
+      else type='exam.update';
+      break;
+    case 'assignments': {
+      const emp=await alEmp(after.employeeId), en=await alExamName(after.examId);
+      targetName=emp?emp.name:(after.employeeId||''); dept=emp?(emp.dept||''):''; tl=emp?(emp.teamLeaderId||''):''; tail=en?(' — '+en):'';
+      type= isNew?'assignment.assign' : op==='delete'?'assignment.cancel' : has('status')?'assignment.status_change' : 'assignment.reassign';
+      break; }
+    case 'results': {
+      const emp=await alEmp(after.employeeId), en=await alExamName(after.examId);
+      targetName=emp?emp.name:(after.employeeId||''); dept=emp?(emp.dept||''):''; tl=emp?(emp.teamLeaderId||''):'';
+      if(op==='delete') type='result.delete';
+      else if(isNew) type='exam.submit';
+      else if(has('reviewStatus')&&after.reviewStatus==='accepted') type='result.approve';
+      else if(has('reviewStatus')&&after.reviewStatus==='rejected') type='result.reject';
+      else if(has('manualGrades')) type=(old&&old.manualGrades)?'grading.score_edit':'grading.grade';
+      else type='grading.score_edit';
+      tail=(en?(' — '+en):'')+(after.percent!=null?(' ('+after.percent+'%)'):'');
+      break; }
+    case 'messages': {
+      if(!isNew&&keys.every(k=>k.startsWith('seenBy'))) return null;   // "read" receipts are not operations
+      const emp=await alEmp(after.toEmployeeId);
+      targetName=nm; dept=emp?(emp.dept||''):''; tl=emp?(emp.teamLeaderId||''):((after.fromId&&after.fromId!=='admin')?after.fromId:'');
+      type= isNew?'message.send' : (op==='delete'||keys.some(k=>k.startsWith('deletedBy')))?'message.delete' : 'message.update';
+      break; }
+    case 'suggestions': {
+      const emp=await alEmp(after.employeeId);
+      targetName=nm; dept=emp?(emp.dept||''):''; tl=emp?(emp.teamLeaderId||''):'';
+      type= isNew?'suggestion.create' : op==='delete'?'suggestion.delete' : (has('addedToBank')&&after.addedToBank)?'suggestion.accept' : (has('reply')||has('status'))?'suggestion.reply' : 'suggestion.update';
+      break; }
+    case 'settings':
+      targetName=id; type=(id==='admin'&&has('password'))?'settings.password_change':'settings.update';
+      break;
+    default: return null;
+  }
+  if(meta.type&&AL_TYPES[meta.type]) type=meta.type;
+  const lab=AL_TYPES[type];
+  const fl=(!isNew&&op!=='delete')? changed.filter(k=>!AL_SECRET.test(k)).slice(0,8).join(', ') : '';
+  const f=fl?(' ['+fl+']'):'';
+  const oldValue= op==='delete'? old : isNew? null : Object.assign(Object.fromEntries(changed.map(k=>[k,alPath(old,k)])),extraOld);
+  const newValue= op==='delete'? null : Object.assign(isNew?Object.assign({},data):Object.fromEntries(changed.map(k=>[k,data[k]])),extraNew);
+  return {type,targetId:id,targetName,dept,teamLeaderId:tl,oldValue,newValue,reason:meta.reason||'',
+    desc:[lab.ar+': '+targetName+tail+f, lab.en+': '+targetName+tail+f]};
+}
+async function setDoc(name,id,data,meta){
   if(!db){ alert(T('db_error')); return false; }
-  try{ await db.collection(name).doc(id).set(data,{merge:true}); return true; }
-  catch(e){ console.error(e); alert('حدث خطأ أثناء الحفظ: '+(e&&e.message?e.message:T('unknown'))); return false; }
+  let rec=null; try{ rec=await alBuildCtx(name,'set',id,data,meta); }catch(e){ console.error(e); }
+  try{ await db.collection(name).doc(id).set(data,{merge:true}); if(rec) logActivity(rec); return true; }
+  catch(e){ console.error(e); if(rec) logActivity({...rec,status:'failed',reason:(e&&e.code)||'error'}); alert('حدث خطأ أثناء الحفظ: '+(e&&e.message?e.message:T('unknown'))); return false; }
 }
 // update() understands dotted paths (nested fields); set(...,{merge:true}) does NOT
-async function updDoc(name,id,data){
+async function updDoc(name,id,data,meta){
   if(!db){ alert(T('db_error')); return false; }
-  try{ await db.collection(name).doc(id).update(data); return true; }
-  catch(e){ console.error(e); alert('حدث خطأ أثناء الحفظ: '+(e&&e.message?e.message:T('unknown'))); return false; }
+  let rec=null; try{ rec=await alBuildCtx(name,'update',id,data,meta); }catch(e){ console.error(e); }
+  try{ await db.collection(name).doc(id).update(data); if(rec) logActivity(rec); return true; }
+  catch(e){ console.error(e); if(rec) logActivity({...rec,status:'failed',reason:(e&&e.code)||'error'}); alert('حدث خطأ أثناء الحفظ: '+(e&&e.message?e.message:T('unknown'))); return false; }
 }
 // read helpers that also honour legacy literal "seenBy.<id>" / "deletedBy.<id>" fields
 function seenAtOf(m,id){ return (m.seenBy&&m.seenBy[id]) || m['seenBy.'+id] || null; }
 function deletedByOf(m,id){ return !!((m.deletedBy&&m.deletedBy[id]) || m['deletedBy.'+id]); }
-async function delDoc(name,id){ if(!db) return; try{ await db.collection(name).doc(id).delete(); }catch(e){console.error(e);} }
+// delete: the log entry is written BEFORE the document is removed
+async function delDoc(name,id,meta){
+  if(!db) return;
+  let rec=null; try{ rec=await alBuildCtx(name,'delete',id,null,meta); if(rec) await logActivity(rec); }catch(e){ console.error(e); }
+  try{ await db.collection(name).doc(id).delete(); }
+  catch(e){ console.error(e); if(rec) logActivity({...rec,status:'failed',reason:(e&&e.code)||'error'}); }
+}
 async function bulkDeleteSelected(collectionName,chkClass){
   const ids=[...document.querySelectorAll('.'+chkClass+':checked')].map(c=>c.value);
   if(!ids.length){ alert(T('select_one_delete')); return; }
@@ -825,7 +1042,7 @@ function render(){
   routeRender();
 }
 
-const NAVI={dashboard:'🏠',reports:'📄',questions:'❓','employees-teams':'👥',assign:'📌',results:'📊','wrong-answers':'❌','review-exams':'📝','review-results':'🔍',grading:'✍️',messages:'🔔',suggestions:'💡',settings:'⚙️','emp-home':'📝','emp-results':'📊','emp-profile':'👤','emp-messages':'🔔','suggest-question':'💡'};
+const NAVI={dashboard:'🏠',reports:'📄',questions:'❓','employees-teams':'👥',assign:'📌',results:'📊','wrong-answers':'❌','review-exams':'📝','review-results':'🔍',grading:'✍️',messages:'🔔',suggestions:'💡','activity-log':'🛡️',settings:'⚙️','emp-home':'📝','emp-results':'📊','emp-profile':'👤','emp-messages':'🔔','suggest-question':'💡'};
 let searchA=null, pendingExport=null;
 function attachHeader(){
   searchA=null;
@@ -853,7 +1070,7 @@ function shell(){
     ['dashboard',T('nav_dashboard')],['reports',T('nav_reports')],['questions',T('nav_questions')],
     ['review-exams',T('nav_review')],['assign',T('nav_assign')],['grading',T('nav_grading')],
     ['results',T('nav_results')],['wrong-answers',T('nav_wrong')],['messages',T('nav_messages')],
-    ['suggestions',T('nav_suggestions')],['employees-teams',T('nav_employees_teams')],['settings',T('nav_settings')]
+    ['suggestions',T('nav_suggestions')],['activity-log',T('nav_activity')],['employees-teams',T('nav_employees_teams')],['settings',T('nav_settings')]
   ];
 
   const empLinks=[['emp-home',T('nav_my_exams')],['emp-results',T('nav_my_results')],['emp-profile',T('nav_my_profile')],['emp-messages',T('nav_messages')],['suggest-question',T('nav_suggest_question')]];
@@ -892,7 +1109,7 @@ function attachShellNav(){
   if(open) open.onclick=()=>sb.classList.add('open');
   if(close) close.onclick=()=>sb.classList.remove('open');
   sb.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>sb.classList.remove('open')));
-  const toggleLang=(e)=>{ if(e) e.preventDefault(); lang = lang==='ar'?'en':'ar'; applyLangToDocument(); render(); };
+  const toggleLang=(e)=>{ if(e) e.preventDefault(); const oldL=lang; lang = lang==='ar'?'en':'ar'; logActivity({type:'settings.language_change',targetName:lang,oldValue:{lang:oldL},newValue:{lang},desc:['تغيير اللغة إلى '+(lang==='ar'?'العربية':'الإنجليزية'),'Language changed to '+(lang==='ar'?'Arabic':'English')]}); applyLangToDocument(); render(); };
   const lb1=document.getElementById('langBtnTop'); if(lb1) lb1.onclick=toggleLang;
   const lb2=document.getElementById('langBtnSide'); if(lb2) lb2.onclick=toggleLang;
   attachHeader();
@@ -967,7 +1184,7 @@ async function authenticateId(id){
   if(!db) throw new Error('no-db');
   if(id===String(await getAdminPassword())) return {user:{role:'admin'},view:'dashboard'};
   const lead=await db.collection('teamLeaders').where('code','==',id).limit(1).get();
-  if(!lead.empty){ const d=lead.docs[0]; return {user:{role:'leader',id:d.id,name:d.data().name,department:d.data().department||null},view:'grading'}; }
+  if(!lead.empty){ const d=lead.docs[0]; return {user:{role:'leader',id:d.id,name:d.data().name,department:d.data().department||null},view:'reports'}; }
   let emp=await db.collection('employees').where('empId','==',id).limit(1).get();
   if(emp.empty) emp=await db.collection('employees').where('email','==',id).limit(1).get();
   if(!emp.empty){ const d=emp.docs[0]; return {user:{role:'employee',id:d.id,...d.data()},view:'emp-home'}; }
@@ -991,9 +1208,9 @@ function attachLogin(){
     clearErr(); setLoading(true);
     try{
       const res=await authenticateId(id);
-      if(!res){ setLoading(false); showErr(T('id_invalid')); input.focus(); input.select(); return; }
+      if(!res){ logActivity({actor:{id:'anonymous',name:'—',role:'guest',dept:'',teamLeaderId:''},type:'auth.login_failed',status:'failed',reason:'invalid_id',desc:['محاولة دخول فاشلة','Failed login attempt']}); setLoading(false); showErr(T('id_invalid')); input.focus(); input.select(); return; }
       btn.classList.remove('loading'); btn.classList.add('success'); lbl.textContent=T('login_success');
-      setTimeout(()=>{ state.session=res.user; state.view=res.view; render(); },450);
+      setTimeout(()=>{ state.session=res.user; state.view=res.view; logActivity({type:'auth.login',targetName:alActor().name,desc:['تسجيل دخول','Login']}); render(); },450);
     }catch(err){
       console.error(err); setLoading(false);
       showErr(T('conn_error'));
@@ -1004,7 +1221,7 @@ function attachLogin(){
 
 window.addEventListener('hashchange', ()=>{
   const v=(location.hash||'#').slice(1);
-  if(v==='logout'){ stopNotifListener(); stopEmpMsgListener(); clearSession(); state.session=null; state.view='login'; location.hash=''; render(); return; }
+  if(v==='logout'){ logActivity({type:'auth.logout',desc:['تسجيل خروج','Logout']}); stopNotifListener(); stopEmpMsgListener(); clearSession(); state.session=null; state.view='login'; location.hash=''; render(); return; }
   if(v) state.view=v;
   render();
 });
@@ -1043,6 +1260,7 @@ async function routeRender(){
   else if(v==='review-exams'){ main.innerHTML=await reviewExamsView(); attachReviewExams(); }
   else if(v==='grading'){ main.innerHTML=await gradingView(); attachGrading(); }
   else if(v==='review-results'){ main.innerHTML=await reviewResultsView(); attachReviewResults(); }
+  else if(v==='activity-log'){ if(state.session.role==='employee'){ main.innerHTML='<p style="color:var(--muted)">'+T('unauthorized')+'</p>'; } else { main.innerHTML=await activityLogView(); attachActivityLog(); } }
   else if(v==='settings'){ if(state.session.role!=='admin'){ main.innerHTML='<p style="color:var(--muted)">'+T('unauthorized')+'</p>'; } else { main.innerHTML=settingsView(); attachSettings(); } }
   else if(v==='messages'){ main.innerHTML=await messagesView(); attachMessages(); }
   else if(v==='emp-messages'){ main.innerHTML=await empMessagesView(); attachEmpMessages(); }
@@ -1293,8 +1511,8 @@ function attachReports(){
   [['rDept','dept'],['rTeam','team'],['rEmp','emp'],['rExam','exam'],['rStatus','status'],['rMin','min'],['rMax','max'],['rAtt','att']].forEach(([id,k])=>{const el=document.getElementById(id); if(el) el.onchange=()=>{rep[k]=el.value; again();};});
   document.getElementById('rReset').onclick=()=>{Object.assign(rep,{p:'30d',from:'',to:'',dept:'',team:'',emp:'',exam:'',status:'',min:'',max:'',att:''}); again();};
   const {B}=repCtx, tabs=['employee','department','team','exam','question','monthly','compare'];
-  document.getElementById('xCsv').onclick=()=>{const t=B.R[rep.tab]||B.R.employee, q=v=>'"'+String(v).replace(/"/g,'""')+'"'; dl('report-'+rep.tab+'.csv',new Blob(['\ufeff'+[t.head,...t.rows].map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}));};
-  document.getElementById('xXlsx').onclick=async()=>{
+  document.getElementById('xCsv').onclick=()=>{ alLogExport('CSV — '+rep.tab);const t=B.R[rep.tab]||B.R.employee, q=v=>'"'+String(v).replace(/"/g,'""')+'"'; dl('report-'+rep.tab+'.csv',new Blob(['\ufeff'+[t.head,...t.rows].map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}));};
+  document.getElementById('xXlsx').onclick=async()=>{ alLogExport('Excel — '+rep.tab);
     try{ if(!window.XLSX) await new Promise((ok,no)=>{const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=ok; s.onerror=no; document.head.appendChild(s);});
       const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['ملخص التقرير'],...B.summary]),'Summary');
       tabs.forEach(k=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([B.R[k].head,...B.R[k].rows]),k)); XLSX.writeFile(wb,'exam-report.xlsx');
@@ -1860,6 +2078,7 @@ function attachEmployeesTeams(){
         okCount+=slice.length;
       }catch(err){ console.error(err); failCount+=slice.length; }
     }
+    if(okCount||failCount) logActivity({type:'employee.bulk_update',targetName:(okCount+failCount)+' موظف',status:okCount?'success':'failed',newValue:{changes,updated:okCount,failed:failCount},desc:['تعديل جماعي لـ '+okCount+' موظف','Bulk update of '+okCount+' employees']});
     bulkSaveBtn.disabled=false; bulkSaveBtn.textContent=T('save_selected');
     if(failCount===0) alert(T('bulk_edit_success').replace('{n}',okCount));
     else alert(T('bulk_edit_partial').replace('{ok}',okCount).replace('{fail}',failCount));
@@ -2102,7 +2321,7 @@ function attachWrongAnswers(){
     const f=term? rows.filter(r=>String(r.questionText).includes(term)||r.examName.includes(term)) : rows;
     document.getElementById('waList').innerHTML=renderWrongAnswerTable(f);
   };
-  document.getElementById('waExport').onclick=async ()=>{
+  document.getElementById('waExport').onclick=async ()=>{ alLogExport('wrong-answers.csv');
     const rows=await buildWrongAnswerRows();
     let csv='\ufeffQuestion,Exam,Wrong Answers,Total Answers,Wrong %,Last Wrong Date\n';
     rows.forEach(r=>{
@@ -2112,6 +2331,179 @@ function attachWrongAnswers(){
     const blob=new Blob([csv],{type:'text/csv'});
     const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='wrong-answers.csv'; a.click(); URL.revokeObjectURL(url);
   };
+}
+
+// ================= Activity Log (سجل العمليات) — page =================
+const alS={rows:[],cursor:null,exhausted:false,page:0,PER:25,tok:0,f:{user:'',uid:'',target:'',type:'',dept:'',team:'',status:'',period:'all',from:'',to:''}};
+const alT=(a,b)=>lang==='ar'?a:b;
+const AL_ROLE={admin:['المدير','Manager'],leader:['قائد الفريق','Team Leader'],employee:['موظف','Employee'],guest:['زائر','Guest']};
+const alRoleLbl=r=>(AL_ROLE[r]||[r,r])[lang==='ar'?0:1];
+const alTypeLbl=t=>{ const x=AL_TYPES[t]; return x?(lang==='ar'?x.ar:x.en):t; };
+const alCatLbl=c=>(AL_CATS[c]||AL_CATS.other)[lang==='ar'?0:1];
+const AL_KEYS={text:['نص السؤال','Question text'],correct:['الإجابة الصحيحة (رقم/قيمة)','Correct answer (value)'],correctText:['الإجابة الصحيحة','Correct answer'],category:['القسم/التصنيف','Category'],options:['الخيارات','Options'],type:['نوع السؤال','Type'],points:['الدرجة','Points'],name:['الاسم','Name'],dept:['القسم','Department'],department:['القسم','Department'],teamLeaderId:['قائد الفريق','Team leader'],email:['البريد','Email'],empId:['رقم الموظف','Employee ID'],position:['الوظيفة','Position'],duration:['المدة (دقائق)','Duration (min)'],passScore:['درجة النجاح','Pass score'],active:['منشور','Published'],draft:['مسودة','Draft'],status:['الحالة','Status'],deadline:['الموعد النهائي','Deadline'],score:['الدرجة','Score'],percent:['النسبة %','Percent'],passed:['ناجح','Passed'],reviewStatus:['حالة الاعتماد','Review status'],gradeFeedback:['ملاحظات التصحيح','Grading feedback'],subject:['العنوان','Subject'],body:['النص','Body'],reply:['الرد','Reply'],password:['كلمة المرور','Password'],code:['رمز الدخول','Login code'],lang:['اللغة','Language'],records:['عدد السجلات','Records']};
+const alKeyLbl=k=>(AL_KEYS[k]||[k,k])[lang==='ar'?0:1];
+const alWhen=r=>(r.ts&&r.ts.toDate)?r.ts.toDate():(r.clientTs?new Date(r.clientTs):null);
+const alFmt=r=>{ const t=alWhen(r); return t?t.toLocaleString(lang==='ar'?'ar-EG':'en-GB'):'-'; };
+const alVal=v=>v===undefined||v===null||v===''?'—':(typeof v==='object'?JSON.stringify(v):String(v));
+
+function alRange(){
+  const f=alS.f, n=new Date(), sod=new Date(n.getFullYear(),n.getMonth(),n.getDate()); let from=null,to=null;
+  if(f.period==='today') from=sod; else if(f.period==='7d') from=new Date(sod.getTime()-6*864e5); else if(f.period==='30d') from=new Date(sod.getTime()-29*864e5);
+  else if(f.period==='custom'){ if(f.from) from=new Date(f.from+'T00:00:00'); if(f.to) to=new Date(f.to+'T23:59:59.999'); }
+  return {from,to};
+}
+// permission scope: admin = everything; leader = only logs tagged with their own department / team (re-read from Firestore)
+async function alScopeQuery(){
+  let q=db.collection(AL_COL);
+  if(isLeaderSession()){
+    const dep=await currentLeaderDepartment(); const sc=['leader:'+state.session.id]; if(dep) sc.push('dept:'+dep);
+    q=q.where('scopes','array-contains-any',sc);
+  }
+  return q;
+}
+function alQuery(base){
+  let q=base; const r=alRange(), TS=firebase.firestore.Timestamp;
+  if(r.from) q=q.where('ts','>=',TS.fromDate(r.from));
+  if(r.to) q=q.where('ts','<=',TS.fromDate(r.to));
+  return q.orderBy('ts','desc');
+}
+function alMatch(r){
+  const f=alS.f, has=(s,t)=>String(s||'').toLowerCase().includes(String(t).toLowerCase());
+  if(f.user && !has(r.actorName,f.user)) return false;
+  if(f.uid && !has(r.actorId,f.uid)) return false;
+  if(f.target && !has(r.targetName,f.target)) return false;
+  if(f.type && r.type!==f.type) return false;
+  if(f.dept && r.dept!==f.dept) return false;
+  if(f.team && r.teamLeaderId!==f.team) return false;
+  if(f.status && r.status!==f.status) return false;
+  return true;
+}
+// cursor pagination: reads 100 at a time, keeps scanning until the requested page (+1 to know if there is a next one) is filled
+async function alFetchMore(){
+  if(alS.exhausted) return;
+  let q=alQuery(await alScopeQuery()); if(alS.cursor) q=q.startAfter(alS.cursor);
+  const snap=await q.limit(100).get();
+  snap.docs.forEach(d=>{ const r={id:d.id,...d.data()}; if(alMatch(r)) alS.rows.push(r); });
+  if(snap.docs.length<100) alS.exhausted=true;
+  if(snap.docs.length) alS.cursor=snap.docs[snap.docs.length-1];
+}
+async function alEnsurePage(){ const need=(alS.page+1)*alS.PER+1; let g=0; while(alS.rows.length<need&&!alS.exhausted&&g++<30) await alFetchMore(); }
+
+async function alLoadStats(){
+  const el=document.getElementById('alStats'); if(!el) return;
+  try{
+    const snap=await (await alScopeQuery()).orderBy('ts','desc').limit(1000).get();
+    const rows=snap.docs.map(d=>d.data()), sod=new Date(); sod.setHours(0,0,0,0);
+    const cnt=fn=>rows.filter(fn).length, more=rows.length>=1000?'+':'';
+    const qEdit=new Set(['question.update','question.category_change','question.correct_change']);
+    const sm=(ic,l,v)=>`<div class="kc"><div><div class="l">${ic} ${l}</div><div class="v">${v}${more}</div></div></div>`;
+    el.innerHTML=sm('🧾',alT('إجمالي العمليات','Total operations'),rows.length)
+      +sm('📅',alT('عمليات اليوم','Today'),cnt(r=>{const t=alWhen(r); return t&&t>=sod;}))
+      +sm('🔑',alT('عمليات تسجيل الدخول','Logins'),cnt(r=>r.type==='auth.login'))
+      +sm('❓',alT('عمليات تعديل الأسئلة','Question edits'),cnt(r=>qEdit.has(r.type)))
+      +sm('📌',alT('عمليات إسناد الاختبارات','Assignments'),cnt(r=>r.category==='assignments'))
+      +sm('✍️',alT('عمليات التصحيح','Grading'),cnt(r=>r.category==='grading'));
+    if(more) el.insertAdjacentHTML('afterend','<div style="font-size:11px;color:var(--muted);margin:-6px 0 10px">'+alT('البطاقات محسوبة من آخر 1000 عملية.','Cards are computed from the latest 1000 operations.')+'</div>');
+  }catch(e){ console.error(e); el.innerHTML='<div class="card" style="color:var(--bad)">'+alT('تعذر تحميل الإحصائيات (قد يلزم إنشاء فهرس Firebase).','Could not load stats (a Firebase index may be required).')+'</div>'; }
+}
+function alRenderList(){
+  const box=document.getElementById('alList'); if(!box) return;
+  const from=alS.page*alS.PER, rows=alS.rows.slice(from,from+alS.PER), hasNext=alS.rows.length>from+alS.PER;
+  if(!rows.length){ box.innerHTML='<p style="color:var(--muted)">'+alT('لا توجد عمليات مطابقة.','No matching operations.')+'</p>'; return; }
+  box.innerHTML=`<div class="table-wrap"><table><tr><th>${alT('التاريخ والوقت','Date & time')}</th><th>${alT('المستخدم','User')}</th><th>${alT('الدور','Role')}</th><th>${alT('نوع العملية','Operation')}</th><th>${alT('التفاصيل','Details')}</th><th>${alT('الحالة','Status')}</th><th></th></tr>
+  ${rows.map(r=>`<tr><td>${esc(alFmt(r))}</td><td>${esc(r.actorName||'-')}</td><td>${esc(alRoleLbl(r.actorRole))}</td><td>${esc(alTypeLbl(r.type))}</td>
+  <td style="max-width:320px;white-space:normal">${esc(alShort(lang==='ar'?r.description:(r.descriptionEn||r.description),140))}</td>
+  <td><span class="badge ${r.status==='failed'?'bad':'ok'}">${r.status==='failed'?alT('فاشلة','Failed'):alT('ناجحة','Success')}</span></td>
+  <td><button class="btn sec" data-alv="${esc(r.id)}">${alT('عرض التفاصيل','View details')}</button></td></tr>`).join('')}</table></div>
+  <div class="row" style="margin-top:10px;align-items:center;justify-content:center;gap:12px"><button class="btn sec" id="alPrev" ${alS.page?'':'disabled'}>${alT('السابق','Previous')}</button><span style="flex:0 0 auto;font-size:13px">${alT('صفحة','Page')} ${alS.page+1}</span><button class="btn sec" id="alNext" ${hasNext?'':'disabled'}>${alT('التالي','Next')}</button></div>`;
+}
+async function alRefresh(reset){
+  const tok=++alS.tok, box=document.getElementById('alList'); if(!box) return;
+  if(reset){ alS.rows=[]; alS.cursor=null; alS.exhausted=false; alS.page=0; }
+  box.innerHTML='<p style="color:var(--muted)">'+T('loading')+'</p>';
+  try{ await alEnsurePage(); }catch(e){ console.error(e); if(tok===alS.tok) box.innerHTML='<p style="color:var(--bad)">'+alT('تعذر تحميل السجل. تأكد من فهارس Firebase والصلاحيات.','Could not load the log. Check Firebase indexes and rules.')+'</p>'; return; }
+  if(tok===alS.tok) alRenderList();
+}
+function alShowDetails(id){
+  const r=alS.rows.find(x=>x.id===id); if(!r) return;
+  const keys=[...new Set([...Object.keys(r.oldValue||{}),...Object.keys(r.newValue||{})])];
+  const row=(l,v)=>`<tr><td style="color:var(--muted);white-space:nowrap">${l}</td><td style="white-space:normal">${esc(v||'—')}</td></tr>`;
+  const diff=keys.length?`<h4 style="margin:14px 0 6px">${alT('التغييرات','Changes')}</h4><div class="table-wrap"><table><tr><th>${alT('الحقل','Field')}</th><th>${alT('قبل التعديل','Before')}</th><th>${alT('بعد التعديل','After')}</th></tr>
+    ${keys.map(k=>`<tr><td>${esc(alKeyLbl(k))}</td><td style="white-space:normal;color:var(--bad)">${esc(alVal((r.oldValue||{})[k]))}</td><td style="white-space:normal;color:var(--ok)">${esc(alVal((r.newValue||{})[k]))}</td></tr>`).join('')}</table></div>`
+    : `<p style="color:var(--muted);margin-top:12px">${alT('لا توجد قيم قبل/بعد لهذه العملية.','No before/after values for this operation.')}</p>`;
+  const m=document.createElement('div'); m.id='alModal';
+  m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;display:flex;align-items:center;justify-content:center;padding:12px';
+  m.innerHTML=`<div class="card" style="max-width:760px;width:100%;max-height:90vh;overflow:auto;margin:0"><div class="row" style="align-items:center;justify-content:space-between;flex-wrap:nowrap"><h3 style="margin:0">${alT('تفاصيل العملية','Operation details')}</h3><button class="btn sec" id="alClose" style="flex:0 0 auto">✕</button></div>
+    <table style="width:100%;margin-top:10px">
+    ${row(alT('المستخدم','User'),r.actorName+' ('+r.actorId+')')}${row(alT('الدور','Role'),alRoleLbl(r.actorRole))}${row(alT('نوع العملية','Operation'),alTypeLbl(r.type)+' — '+alCatLbl(r.category))}
+    ${row(alT('وقت التنفيذ','Time'),alFmt(r))}${row(alT('القسم','Department'),r.dept)}${row(alT('الفريق','Team'),r.team)}
+    ${row(alT('العنصر','Item'),(r.targetName||'')+(r.targetId?' ('+r.targetId+')':''))}${row(alT('الوصف','Description'),lang==='ar'?r.description:(r.descriptionEn||r.description))}
+    ${row(alT('السبب','Reason'),r.reason)}${row(alT('معرف العملية','Operation ID'),r.logId||r.id)}
+    <tr><td style="color:var(--muted)">${alT('الحالة','Status')}</td><td><span class="badge ${r.status==='failed'?'bad':'ok'}">${r.status==='failed'?alT('فاشلة','Failed'):alT('ناجحة','Success')}</span></td></tr></table>${diff}</div>`;
+  m.onclick=e=>{ if(e.target===m||e.target.id==='alClose') m.remove(); };
+  document.body.appendChild(m);
+}
+async function activityLogView(){
+  if(state.session.role==='employee') return '<p style="color:var(--muted)">'+T('unauthorized')+'</p>';
+  alS.f={user:'',uid:'',target:'',type:'',dept:'',team:'',status:'',period:'all',from:'',to:''};
+  const L=isLeaderSession(); let depts=[],leaders=[];
+  if(!L){ const [emps,ls]=await Promise.all([listAll('employees'),listAll('teamLeaders')]); leaders=ls; depts=[...new Set([...emps.map(e=>e.dept),...ls.map(l=>l.department)].filter(Boolean))].sort(); }
+  const types=Object.keys(AL_TYPES), cats=[...new Set(types.map(t=>AL_TYPES[t].cat))];
+  const opt=(v,l)=>`<option value="${esc(v)}">${esc(l)}</option>`;
+  return `<h1>${alT('سجل العمليات','Activity Log')}</h1>
+  <div class="g3" id="alStats" style="margin-bottom:12px"></div>
+  <div class="card no-print"><div class="row">
+    <div><input id="alUser" placeholder="${alT('اسم المستخدم','User name')}" style="width:100%"></div>
+    <div><input id="alUid" placeholder="${alT('معرف المستخدم','User ID')}" style="width:100%"></div>
+    <div><input id="alTarget" placeholder="${alT('اسم الموظف/العنصر المتأثر','Affected employee/item')}" style="width:100%"></div>
+    <div><select id="alType" style="width:100%"><option value="">${alT('كل أنواع العمليات','All operations')}</option>${cats.map(c=>`<optgroup label="${esc(alCatLbl(c))}">${types.filter(t=>AL_TYPES[t].cat===c).map(t=>opt(t,alTypeLbl(t))).join('')}</optgroup>`).join('')}</select></div>
+    ${L?'':`<div><select id="alDept" style="width:100%"><option value="">${alT('كل الأقسام','All departments')}</option>${depts.map(d=>opt(d,d)).join('')}</select></div>
+    <div><select id="alTeam" style="width:100%"><option value="">${alT('كل الفرق','All teams')}</option>${leaders.map(l=>opt(l.id,l.name)).join('')}</select></div>`}
+    <div><select id="alStatus" style="width:100%"><option value="">${alT('كل الحالات','All statuses')}</option>${opt('success',alT('ناجحة','Success'))}${opt('failed',alT('فاشلة','Failed'))}</select></div>
+    <div><select id="alPeriod" style="width:100%">${opt('all',alT('كل الفترات','All time'))}${opt('today',alT('اليوم','Today'))}${opt('7d',alT('آخر 7 أيام','Last 7 days'))}${opt('30d',alT('آخر 30 يومًا','Last 30 days'))}${opt('custom',alT('تاريخ محدد','Custom'))}</select></div>
+    <div id="alCustom" style="display:none"><div class="row"><div><input id="alFrom" type="date" style="width:100%"></div><div><input id="alTo" type="date" style="width:100%"></div></div></div>
+  </div>
+  <div class="row" style="margin-top:10px"><div style="flex:0 0 auto"><button class="btn sec" id="alReset">${alT('إعادة ضبط الفلاتر','Reset filters')}</button> <button class="btn" id="alExport">📗 ${alT('تصدير Excel','Export Excel')}</button></div></div></div>
+  <div class="card"><div id="alList"></div></div>`;
+}
+function attachActivityLog(){
+  if(state.session.role==='employee') return;
+  const $=id=>document.getElementById(id); let tm=null;
+  const read=()=>{ const f=alS.f, v=id=>$(id)?$(id).value:'';
+    f.user=v('alUser').trim(); f.uid=v('alUid').trim(); f.target=v('alTarget').trim(); f.type=v('alType'); f.dept=v('alDept'); f.team=v('alTeam'); f.status=v('alStatus'); f.period=v('alPeriod'); f.from=v('alFrom'); f.to=v('alTo');
+    $('alCustom').style.display=f.period==='custom'?'block':'none'; };
+  const apply=()=>{ read(); alRefresh(true); };
+  ['alUser','alUid','alTarget'].forEach(id=>$(id).oninput=()=>{ clearTimeout(tm); tm=setTimeout(apply,350); });
+  ['alType','alDept','alTeam','alStatus','alPeriod','alFrom','alTo'].forEach(id=>{ if($(id)) $(id).onchange=apply; });
+  $('alReset').onclick=()=>{ ['alUser','alUid','alTarget','alFrom','alTo'].forEach(id=>$(id).value=''); ['alType','alDept','alTeam','alStatus'].forEach(id=>{ if($(id)) $(id).value=''; }); $('alPeriod').value='all'; apply(); };
+  $('alList').onclick=async e=>{
+    const v=e.target.closest('[data-alv]'); if(v){ alShowDetails(v.dataset.alv); return; }
+    if(e.target.id==='alPrev'&&alS.page>0){ alS.page--; alRenderList(); }
+    if(e.target.id==='alNext'){ alS.page++; await alRefresh(false); }
+  };
+  $('alExport').onclick=alExportXlsx;
+  alLoadStats(); alRefresh(true);
+}
+// export honours the same filters + permission scope as the page (reads in chunks, max ~12,000 scanned records)
+async function alExportXlsx(){
+  const btn=document.getElementById('alExport'); btn.disabled=true;
+  try{
+    const base=alQuery(await alScopeQuery()), out=[]; let cursor=null,done=false,g=0;
+    while(!done&&g++<60){
+      const snap=await (cursor?base.startAfter(cursor):base).limit(200).get();
+      snap.docs.forEach(d=>{ const r={id:d.id,...d.data()}; if(alMatch(r)) out.push(r); });
+      if(snap.docs.length<200) done=true; else cursor=snap.docs[snap.docs.length-1];
+    }
+    if(!done) alert(alT('تم تصدير أحدث السجلات فقط (حد أقصى للفحص). ضيّق الفلاتر لتصدير كل ما تريد.','Only the most recent records were exported (scan limit). Narrow the filters to export more.'));
+    if(!window.XLSX) await new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
+    const js=v=>{ const s=v==null?'':JSON.stringify(v); return s.length>30000?s.slice(0,30000):s; };
+    const head=['Log ID','Date & time','User ID','User','Role','Operation','Category','Item ID','Item','Department','Team','Status','Description','Reason','Before','After'];
+    const rows=out.map(r=>[r.logId||r.id,alFmt(r),r.actorId,r.actorName,alRoleLbl(r.actorRole),alTypeLbl(r.type),alCatLbl(r.category),r.targetId,r.targetName,r.dept,r.team,r.status,r.description,r.reason,js(r.oldValue),js(r.newValue)]);
+    const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([head,...rows]),'Activity Log');
+    XLSX.writeFile(wb,'activity-log-'+new Date().toISOString().slice(0,10)+'.xlsx');
+    alLogExport(alT('سجل العمليات','Activity log'),out.length);
+  }catch(e){ console.error(e); alert(alT('تعذر التصدير.','Export failed.')); }
+  btn.disabled=false;
 }
 
 // ---------- ADMIN: create/edit/manage exams (merged) ----------
@@ -2501,14 +2893,14 @@ function attachGrading(){
     const gName = s.role==='leader' ? s.name : ((leaders.find(l=>l.id===emp.teamLeaderId)||{}).name || 'المدير');
     const ok=await setDoc('results',rid,{manualGrades,score:sum,percent,passed:percent>=(exam.passScore||60),
       reviewStatus:null,gradeStatus:'graded',gradedBy:s.role==='leader'?s.id:'admin',gradedByName:gName,
-      gradedAt:Date.now(),gradeFeedback:document.getElementById('gradeFeedback').value.trim()});
+      gradedAt:Date.now(),gradeFeedback:document.getElementById('gradeFeedback').value.trim()},{reason:document.getElementById('gradeFeedback').value.trim()});
     if(ok){
       // Assignment lifecycle step 3: once the result is graded/approved here, the assignment's job is done —
       // remove it from the active assignments list. The result document saved just above (with the exam,
       // employee, answers, score and grade) is never touched or deleted by this; it remains in Results/history.
       const assignments=await listAll('assignments');
       const related=assignments.filter(a=>a.employeeId===r.employeeId && a.examId===r.examId);
-      for(const a of related){ await delDoc('assignments',a.id); }
+      for(const a of related){ await delDoc('assignments',a.id,{type:'assignment.complete',reason:'اكتمل التصحيح'}); }
       alert('تم حفظ التصحيح والدرجات.'); gradingSelected=null; routeRender();
     }
   };
@@ -2530,7 +2922,7 @@ function attachResults(){
   attachSelectAll('resSelectAll','resChk');
 }
 document.addEventListener('click',async (e)=>{
-  if(e.target.id==='exportCsv'){
+  if(e.target.id==='exportCsv'){ alLogExport('results.csv');
     const [results0,emps,exams]=await Promise.all([listAll('results'),listAll('employees'),listAll('exams')]);
     const results=filterResultsForLeader(results0,emps,exams);
     let csv='Employee,Exam,Score,Percent,Status\n';
@@ -2583,10 +2975,10 @@ function attachSettings(){
     const typed=prompt('اكتب كلمة "حذف" للتأكيد النهائي:');
     if(typed!=='حذف'){ wmsg.style.color='var(--bad)'; wmsg.textContent='تم إلغاء العملية.'; return; }
     const btn=document.getElementById('wipeDataBtn'); btn.disabled=true; btn.textContent='جارٍ الحذف...';
-    for(const col of ['exams','assignments','results','messages']){
-      const docs=await listAll(col);
-      for(const d of docs) await delDoc(col,d.id);
-    }
+    const wipeCols=['exams','assignments','results','messages'], wipeDocs={};
+    for(const col of wipeCols) wipeDocs[col]=await listAll(col);
+    await logActivity({type:'settings.wipe_data',targetName:wipeCols.join(', '),oldValue:Object.fromEntries(wipeCols.map(c=>[c,wipeDocs[c].length])),desc:['حذف جماعي: الاختبارات والإسنادات والنتائج والمراسلات','Wiped exams, assignments, results and messages']});
+    for(const col of wipeCols){ for(const d of wipeDocs[col]) await delDoc(col,d.id,{silent:true}); }
     btn.disabled=false; btn.textContent='حذف كل البيانات (عدا بنك الأسئلة وبيانات الموظفين)';
     wmsg.style.color='var(--ok)'; wmsg.textContent='تم حذف كل البيانات بنجاح، وبقي بنك الأسئلة وبيانات الموظفين كما هي.';
   };
@@ -3028,7 +3420,7 @@ async function finishExam(){
   // are completely untouched here.
   if(assignments===null) assignments=await listAll('assignments');
   const myAssignments=assignments.filter(a=>a.employeeId===state.session.id && a.examId===exam.id);
-  for(const a of myAssignments){ await setDoc('assignments',a.id,{status:'مكتمل'}); }
+  for(const a of myAssignments){ await setDoc('assignments',a.id,{status:'مكتمل'},{reason:'تسليم الموظف للاختبار'}); }
   state.examAttempt=null;
   alert(exam.showResult? `انتهى الاختبار. النتيجة: ${percent}% - ${passed?T('pass_lbl'):T('fail_lbl')}` : 'تم تسليم الاختبار بنجاح.');
   state.view='emp-home'; location.hash='emp-home'; routeRender();
