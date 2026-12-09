@@ -449,6 +449,7 @@ const DICT={
     other_dept_locked:'خارج صلاحيتك', dept_locked_note:'سيُحفظ هذا السؤال تلقائيًا ضمن قسمك، ولا يمكنك تغييره.',
     exam_dept_locked_note:'سيُنشأ هذا الاختبار تلقائيًا ضمن قسمك، ولا يمكنك تغييره.',
     incompatible_qs_alert:'الأسئلة التالية لا تتبع القسم المستهدف للاختبار، فضلًا ألغِ تحديدها أو اختر "كل الأقسام": {list}',
+    unanswered_warning:'لديك {n} سؤال بدون إجابة (رقم: {list}). اضغط "موافق" للتسليم رغم ذلك، أو "إلغاء" للعودة وإكمالها.',
   },
   en:{
     nav_dashboard:'Dashboard', nav_reports:'Reports & Analytics', nav_questions:'Question Bank', nav_employees_teams:'Employees & Teams',
@@ -648,6 +649,7 @@ const DICT={
     other_dept_locked:'Outside your department', dept_locked_note:'This question will be saved under your department automatically and cannot be changed.',
     exam_dept_locked_note:'This exam will be created under your department automatically and cannot be changed.',
     incompatible_qs_alert:'These questions do not belong to the exam\'s target department; please deselect them or choose "All Departments": {list}',
+    unanswered_warning:'You have {n} unanswered question(s) (number: {list}). Press OK to submit anyway, or Cancel to go back and complete them.',
   }
 };
 function T(key){ return (DICT[lang] && DICT[lang][key]) || (DICT.ar[key]) || key; }
@@ -849,9 +851,11 @@ function shell(){
   const s=state.session;
   const adminLinks=[
     ['dashboard',T('nav_dashboard')],['reports',T('nav_reports')],['questions',T('nav_questions')],
-    ['employees-teams',T('nav_employees_teams')],['assign',T('nav_assign')],['results',T('nav_results')],['wrong-answers',T('nav_wrong')],
-    ['review-exams',T('nav_review')],['review-results',T('nav_review_results')],['grading',T('nav_grading')],['messages',T('nav_messages')],['suggestions',T('nav_suggestions')],['settings',T('nav_settings')]
+    ['review-exams',T('nav_review')],['assign',T('nav_assign')],['grading',T('nav_grading')],
+    ['results',T('nav_results')],['wrong-answers',T('nav_wrong')],['messages',T('nav_messages')],
+    ['suggestions',T('nav_suggestions')],['employees-teams',T('nav_employees_teams')],['settings',T('nav_settings')]
   ];
+
   const empLinks=[['emp-home',T('nav_my_exams')],['emp-results',T('nav_my_results')],['emp-profile',T('nav_my_profile')],['emp-messages',T('nav_messages')],['suggest-question',T('nav_suggest_question')]];
   // Leaders: same as admin except dashboard + settings
   const leaderLinks=adminLinks.filter(l=>l[0]!=='dashboard' && l[0]!=='settings');
@@ -1019,7 +1023,7 @@ async function restoreSession(){
       if(db && sess.role==='employee'){ const d=await db.collection('employees').doc(sess.id).get(); if(d.exists) state.session={role:'employee',id:sess.id,...d.data()}; else { clearSession(); state.session=null; return; } }
       else if(db && sess.role==='leader'){ const d=await db.collection('teamLeaders').doc(sess.id).get(); if(d.exists) state.session={role:'leader',id:sess.id,name:d.data().name,department:d.data().department||null}; else { clearSession(); state.session=null; return; } }
     }catch(e){ console.error(e); }
-    const first={admin:'dashboard',leader:'grading',employee:'emp-home'}[sess.role];
+    const first={admin:'dashboard',leader:'reports',employee:'emp-home'}[sess.role];
     state.view=(!v||v==='login'||v==='take-exam')?first:v;
   }catch(e){ console.error(e); }
 }
@@ -1027,7 +1031,7 @@ async function routeRender(){
   saveSession();
   const main=document.getElementById('main');
   main.innerHTML='<p style="color:var(--muted)">'+T('loading')+'</p>';
-  if(state.session && state.session.role==='leader' && (state.view==='dashboard'||!state.view)) state.view='grading';
+  if(state.session && state.session.role==='leader' && (state.view==='dashboard'||!state.view)) state.view='reports';
   const v=state.view;
   if(v==='dashboard'){ main.innerHTML=await dashboardView(); attachDashboard(); }
   else if(v==='reports'){ main.innerHTML=await reportsView(); attachReports(); }
@@ -1048,6 +1052,7 @@ async function routeRender(){
   else if(v==='emp-home'){ main.innerHTML=await empHomeView(); attachEmpHome(); }
   else if(v==='emp-results'){ main.innerHTML=await empResultsView(); }
   else if(v==='take-exam'){ main.innerHTML=await takeExamView(); attachTakeExam(); }
+  else if(state.session && state.session.role==='leader'){ state.view='reports'; main.innerHTML=await reportsView(); attachReports(); }
   else main.innerHTML=await dashboardView();
 }
 
@@ -1921,7 +1926,11 @@ async function assignView(){
   ${assignments.map(a=>{
     const ex=exams.find(x=>x.id===a.examId), em=emps.find(x=>x.id===a.employeeId);
     const ld=em?leaders.find(l=>l.id===em.teamLeaderId):null;
-    return `<tr><td><input type="checkbox" class="aChk" value="${a.id}"></td><td>${ex?ex.name:'-'}</td><td>${em?em.name:'-'}</td><td>${em?(em.dept||'-'):'-'}</td><td>${ld?ld.name:'-'}</td><td>${a.deadline||'-'}</td><td><span class="badge warn">معلق</span></td></tr>`;
+    // Status lifecycle: 'مغلق' when first assigned (not yet started), 'مكتمل' once the employee submits.
+    // Older assignments created before this field existed have no status — treated as 'مغلق' for display only.
+    const statusLabel = a.status || 'مغلق';
+    const badgeCls = statusLabel==='مكتمل' ? 'ok' : 'warn';
+    return `<tr><td><input type="checkbox" class="aChk" value="${a.id}"></td><td>${ex?ex.name:'-'}</td><td>${em?em.name:'-'}</td><td>${em?(em.dept||'-'):'-'}</td><td>${ld?ld.name:'-'}</td><td>${a.deadline||'-'}</td><td><span class="badge ${badgeCls}">${statusLabel}</span></td></tr>`;
   }).join('') || '<tr><td colspan=7 style="color:var(--muted)">لا توجد إسنادات بعد.</td></tr>'}
   </table></div></div>`;
 }
@@ -2004,7 +2013,9 @@ function attachAssign(){
     }
 
     for (const id of selectedEmpIds) {
-      await setDoc('assignments', uid(), { examId, employeeId: id, deadline });
+      // status starts 'مغلق' (assigned, not yet opened/completed by the employee) — see finishExam for the
+      // transition to 'مكتمل', and attachGrading's saveGrade for the final removal once graded/approved.
+      await setDoc('assignments', uid(), { examId, employeeId: id, deadline, status:'مغلق' });
     }
 
     alert(`تم إسناد الاختبار بنجاح إلى ${selectedEmpIds.length} موظف.`);
@@ -2045,43 +2056,40 @@ function isAnswerWrong(q,val){
 async function buildWrongAnswerRows(){
   const [results0,emps,exams,questions]=await Promise.all([listAll('results'),listAll('employees'),listAll('exams'),listAll('questions')]);
   const results=filterResultsForLeader(results0,emps,exams);
-  const rows=[];
+  const agg=new Map();
   results.forEach(r=>{
-    const emp=emps.find(e=>e.id===r.employeeId), exam=exams.find(x=>x.id===r.examId);
-    if(!exam) return;
-    (exam.questionIds||[]).forEach(qid=>{
+    const exam=exams.find(x=>x.id===r.examId); if(!exam) return;
+    [...new Set(exam.questionIds||[])].forEach(qid=>{
       const q=questions.find(x=>x.id===qid); if(!q) return;
       const val=r.answers?r.answers[q.id]:undefined;
-      if(isAnswerWrong(q,val)){
-        rows.push({
-          employeeName: emp?emp.name:T('deleted_emp'),
-          empId: emp?emp.empId:'-',
-          examName: exam.name,
-          questionText: q.text,
-          employeeAnswer: formatAnswerText(q,val),
-          correctAnswer: formatCorrectText(q),
-          when: r.endTime || r.startTime || 0
-        });
-      }
+      if(val===undefined||val===null||val==='') return; // not answered: not an actual answer
+      let g=agg.get(q.id);
+      if(!g){ g={questionText:q.text, exams:new Set(), total:0, wrong:0, when:0}; agg.set(q.id,g); }
+      g.total++; g.exams.add(exam.name);
+      if(isAnswerWrong(q,val)){ g.wrong++; g.when=Math.max(g.when,r.endTime||r.startTime||0); }
     });
   });
-  rows.sort((a,b)=>b.when-a.when);
+  const rows=[...agg.values()].filter(g=>g.wrong>0).map(g=>({
+    questionText:g.questionText, examName:[...g.exams].join('، '),
+    wrong:g.wrong, total:g.total, pct:Math.round(g.wrong/g.total*100), when:g.when
+  }));
+  rows.sort((a,b)=>b.wrong-a.wrong||b.pct-a.pct);
   return rows;
 }
 function renderWrongAnswerTable(rows){
   if(!rows.length) return '<p style="color:var(--muted)">'+T('no_wrong_yet')+'</p>';
-  return `<div class="table-wrap"><table><tr><th>${T('col_employee')}</th><th>Employee ID</th><th>${T('col_exam')}</th><th>${T('head_question')}</th><th>إجابة الموظف</th><th>الإجابة الصحيحة</th><th>التاريخ</th></tr>
-  ${rows.map(r=>`<tr><td>${r.employeeName}</td><td>${r.empId}</td><td>${r.examName}</td><td>${r.questionText}</td>
-  <td style="color:var(--bad)">${r.employeeAnswer}</td><td style="color:var(--ok)">${r.correctAnswer}</td>
+  return `<div class="table-wrap"><table><tr><th>${T('head_question')}</th><th>${T('col_exam')}</th><th>عدد الإجابات الخاطئة</th><th>إجمالي الإجابات</th><th>نسبة الإجابات الخاطئة</th><th>آخر خطأ</th></tr>
+  ${rows.map(r=>`<tr><td>${r.questionText}</td><td>${esc(r.examName)}</td>
+  <td style="color:var(--bad)"><b>${r.wrong}</b> موظفًا</td><td>${r.total}</td><td><b>${r.pct}%</b></td>
   <td>${r.when?new Date(r.when).toLocaleString('ar-EG'):'-'}</td></tr>`).join('')}</table></div>`;
 }
 async function wrongAnswersView(){
   const rows=await buildWrongAnswerRows();
   return `<h1>${T('wrong_title')}</h1>
   <div class="card">
-    <p style="color:var(--muted);font-size:13px">${T('all_questions')} التي أجاب عليها الموظفون إجابة خاطئة بعد انتهاء اختباراتهم، مع توضيح من أجاب وبأي إجابة.</p>
+    <p style="color:var(--muted);font-size:13px">${T('all_questions')} التي أجاب عليها الموظفون إجابة خاطئة بعد انتهاء اختباراتهم، مع عدد الإجابات الخاطئة ونسبتها لكل سؤال.</p>
     <div class="row">
-      <div><input id="waSearch" placeholder="${T('search_emp_exam')}" style="width:100%"></div>
+      <div><input id="waSearch" placeholder="بحث باسم الاختبار أو نص السؤال" style="width:100%"></div>
       <div><button class="btn sec" id="waExport">تصدير CSV</button></div>
     </div>
     <div id="waList" style="margin-top:10px">${renderWrongAnswerTable(rows)}</div>
@@ -2091,15 +2099,15 @@ function attachWrongAnswers(){
   document.getElementById('waSearch').oninput=async (e)=>{
     const rows=await buildWrongAnswerRows();
     const term=e.target.value.trim();
-    const f=term? rows.filter(r=>r.employeeName.includes(term)||r.examName.includes(term)) : rows;
+    const f=term? rows.filter(r=>String(r.questionText).includes(term)||r.examName.includes(term)) : rows;
     document.getElementById('waList').innerHTML=renderWrongAnswerTable(f);
   };
   document.getElementById('waExport').onclick=async ()=>{
     const rows=await buildWrongAnswerRows();
-    let csv='Employee,Employee ID,Exam,Question,Employee Answer,Correct Answer,Date\n';
+    let csv='\ufeffQuestion,Exam,Wrong Answers,Total Answers,Wrong %,Last Wrong Date\n';
     rows.forEach(r=>{
       const esc=(s)=>'"'+String(s).replace(/<[^>]+>/g,'').replace(/"/g,'""')+'"';
-      csv+=`${esc(r.employeeName)},${esc(r.empId)},${esc(r.examName)},${esc(r.questionText)},${esc(r.employeeAnswer)},${esc(r.correctAnswer)},${esc(r.when?new Date(r.when).toLocaleString('ar-EG'):'-')}\n`;
+      csv+=`${esc(r.questionText)},${esc(r.examName)},${r.wrong},${r.total},${r.pct}%,${esc(r.when?new Date(r.when).toLocaleString('ar-EG'):'-')}\n`;
     });
     const blob=new Blob([csv],{type:'text/csv'});
     const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='wrong-answers.csv'; a.click(); URL.revokeObjectURL(url);
@@ -2494,7 +2502,15 @@ function attachGrading(){
     const ok=await setDoc('results',rid,{manualGrades,score:sum,percent,passed:percent>=(exam.passScore||60),
       reviewStatus:null,gradeStatus:'graded',gradedBy:s.role==='leader'?s.id:'admin',gradedByName:gName,
       gradedAt:Date.now(),gradeFeedback:document.getElementById('gradeFeedback').value.trim()});
-    if(ok){ alert('تم حفظ التصحيح والدرجات.'); gradingSelected=null; routeRender(); }
+    if(ok){
+      // Assignment lifecycle step 3: once the result is graded/approved here, the assignment's job is done —
+      // remove it from the active assignments list. The result document saved just above (with the exam,
+      // employee, answers, score and grade) is never touched or deleted by this; it remains in Results/history.
+      const assignments=await listAll('assignments');
+      const related=assignments.filter(a=>a.employeeId===r.employeeId && a.examId===r.examId);
+      for(const a of related){ await delDoc('assignments',a.id); }
+      alert('تم حفظ التصحيح والدرجات.'); gradingSelected=null; routeRender();
+    }
   };
 }
 
@@ -2907,9 +2923,8 @@ async function takeExamView(){
     <div id="answerArea">${answerInput(q,answers[q.id])}</div>
   </div>
   <div class="card">
-    <button class="btn sec" id="prevQ" ${i===0?'disabled':''}>السابق</button>
-    <button class="btn sec" id="nextQ" ${i===qs.length-1?'disabled':''}>التالي</button>
-    <button class="btn" id="submitExam" style="float:left">${T('submit_btn')}</button>
+    ${i>0?`<button class="btn sec" id="prevQ">السابق</button>`:''}
+    ${i<qs.length-1?`<button class="btn sec" id="nextQ">التالي</button>`:`<button class="btn" id="submitExam" style="float:left">${T('submit_btn')}</button>`}
   </div>
   <div class="card qnav">${order.map((oi,pos)=>`<button class="${answers[qs[oi].id]!==undefined?'answered':''} ${pos===i?'current':''}" data-jump="${pos}">${pos+1}</button>`).join('')}</div>`;
 }
@@ -2932,27 +2947,62 @@ function saveCurrentAnswer(){
   else if(q.type==='multi'){ const cs=[...document.querySelectorAll('input[name=ansM]:checked')].map(c=>parseInt(c.value)); if(cs.length) ea.answers[q.id]=cs; }
   else { const el=document.getElementById('ansShort'); if(el) ea.answers[q.id]=el.value; }
 }
+// Positions (0-based, within the current question order) that still have no saved answer — any of the
+// four question types. Used only to warn the employee before submitting; nothing here affects grading.
+function unansweredPositions(){
+  const ea=state.examAttempt;
+  const positions=[];
+  ea.order.forEach((oi,pos)=>{
+    const q=ea.qs[oi]; const v=ea.answers[q.id];
+    const empty = q.type==='multi' ? !(Array.isArray(v)&&v.length) : (v===undefined||v===null||v==='');
+    if(empty) positions.push(pos);
+  });
+  return positions;
+}
 function attachTakeExam(){
   const ea=state.examAttempt;
   clearInterval(timerInterval);
   const tick=()=>{
     const left=ea.endAt-Date.now();
     const box=document.getElementById('timerBox'); if(!box) return;
-    if(left<=0){ clearInterval(timerInterval); finishExam(); return; }
+    if(left<=0){ clearInterval(timerInterval); saveCurrentAnswer(); finishExam(); return; }
     const m=Math.floor(left/60000), s2=Math.floor((left%60000)/1000);
     box.textContent=`${m}:${s2.toString().padStart(2,'0')}`;
   };
   tick(); timerInterval=setInterval(tick,1000);
-  document.getElementById('prevQ').onclick=()=>{ saveCurrentAnswer(); ea.idx--; state.view='take-exam'; routeRender(); };
-  document.getElementById('nextQ').onclick=()=>{ saveCurrentAnswer(); ea.idx++; state.view='take-exam'; routeRender(); };
+  const prevBtn=document.getElementById('prevQ');
+  if(prevBtn) prevBtn.onclick=()=>{ saveCurrentAnswer(); ea.idx--; state.view='take-exam'; routeRender(); };
+  const nextBtn=document.getElementById('nextQ');
+  if(nextBtn) nextBtn.onclick=()=>{ saveCurrentAnswer(); ea.idx++; state.view='take-exam'; routeRender(); };
   document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{ saveCurrentAnswer(); ea.idx=parseInt(b.dataset.jump); state.view='take-exam'; routeRender(); });
-  document.getElementById('submitExam').onclick=()=>{ saveCurrentAnswer(); if(confirm(T('confirm_submit'))) finishExam(); };
+  const submitBtn=document.getElementById('submitExam');
+  if(submitBtn) submitBtn.onclick=()=>{
+    if(submitBtn.disabled) return; // guards against a rapid double-click submitting twice
+    saveCurrentAnswer();
+    const unanswered=unansweredPositions();
+    if(unanswered.length){
+      const msg=T('unanswered_warning').replace('{n}',unanswered.length).replace('{list}',unanswered.map(p=>p+1).join('، '));
+      if(confirm(msg)){
+        submitBtn.disabled=true;
+        finishExam();
+      } else {
+        ea.idx=unanswered[0]; state.view='take-exam'; routeRender();
+      }
+      return;
+    }
+    if(confirm(T('confirm_submit'))){ submitBtn.disabled=true; finishExam(); }
+  };
 }
 async function finishExam(){
+  // Reentrancy guard: makes sure a single attempt can never produce two result documents, whatever triggers
+  // the double call (a fast double-click, or the countdown timer firing at the same moment as a manual submit).
+  if(!state.examAttempt || state.examAttempt._submitted) return;
+  state.examAttempt._submitted = true;
   clearInterval(timerInterval);
   const ea=state.examAttempt; const exams=await listAll('exams'); const exam=exams.find(e=>e.id===ea.examId);
+  let assignments=null;
   if(state.session.role==='employee'){
-    const assignments=await listAll('assignments');
+    assignments=await listAll('assignments');
     if(!employeeCanAccessExam(exam,state.session,assignments)){
       alert(T('unauthorized_exam'));
       state.examAttempt=null; state.view='emp-home'; location.hash='emp-home'; routeRender();
@@ -2973,6 +3023,12 @@ async function finishExam(){
   await setDoc('results',uid(),{examId:exam.id,employeeId:state.session.id,score,percent,passed,
     startTime:ea.startTime,endTime:Date.now(),durationSec:Math.round((Date.now()-ea.startTime)/1000),
     attemptNum:prevResults.length+1, answers:ea.answers});
+  // Assignment lifecycle step 2: move this employee's assignment(s) for this exam from 'مغلق' to 'مكتمل'.
+  // Only touches the assignment record itself — the exam, the employee, and the result just saved above
+  // are completely untouched here.
+  if(assignments===null) assignments=await listAll('assignments');
+  const myAssignments=assignments.filter(a=>a.employeeId===state.session.id && a.examId===exam.id);
+  for(const a of myAssignments){ await setDoc('assignments',a.id,{status:'مكتمل'}); }
   state.examAttempt=null;
   alert(exam.showResult? `انتهى الاختبار. النتيجة: ${percent}% - ${passed?T('pass_lbl'):T('fail_lbl')}` : 'تم تسليم الاختبار بنجاح.');
   state.view='emp-home'; location.hash='emp-home'; routeRender();
