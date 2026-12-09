@@ -1143,8 +1143,8 @@ function shell(){
   ];
 
   const empLinks=[['emp-home',T('nav_my_exams')],['emp-results',T('nav_my_results')],['emp-profile',T('nav_my_profile')],['emp-messages',T('nav_messages')],['suggest-question',T('nav_suggest_question')]];
-  // Leaders: same as admin except dashboard + settings
-  const leaderLinks=adminLinks.filter(l=>l[0]!=='dashboard' && l[0]!=='settings');
+  // Leaders: same as admin except dashboard + settings + activity log
+  const leaderLinks=adminLinks.filter(l=>l[0]!=='dashboard' && l[0]!=='settings' && l[0]!=='activity-log');
   const links = s.role==='admin'?adminLinks:(s.role==='leader'?leaderLinks:empLinks);
   return `<div class="app">
     <div class="topbar">
