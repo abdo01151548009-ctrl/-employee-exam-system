@@ -683,7 +683,7 @@ const AL_COL='activityLogs';
 const AL_SKIP=new Set(['notifications','activityLogs','securityLogs']);
 const AL_SEC_COL='securityLogs';
 // Security events: written to a SEPARATE collection and never affected by the on/off switch.
-const AL_SECURITY=new Set(['auth.login_failed','leader.create','leader.delete','leader.credential_change','leader.dept_change','settings.password_change','security.unauthorized_access','security.logging_toggle']);
+const AL_SECURITY=new Set(['security.logs_delete','auth.login_failed','leader.create','leader.delete','leader.credential_change','leader.dept_change','settings.password_change','security.unauthorized_access','security.logging_toggle']);
 const AL_EMP_VIEWS=new Set(['emp-home','emp-results','emp-profile','emp-messages','suggest-question','take-exam']);
 const AL_SECRET=/pass|pwd|token|secret|^code$/i;
 const AL_OMIT=new Set(['answers']);
@@ -742,6 +742,7 @@ const AL_TYPES={
  'grading.reopen':{cat:'grading',ar:'إعادة فتح اختبار للتصحيح',en:'Re-opened for grading'},
  'assignment.bulk_assign':{cat:'assignments',ar:'إسناد جماعي',en:'Bulk assignment'},
  'security.unauthorized_access':{cat:'security',ar:'محاولة وصول غير مصرح بها',en:'Unauthorized access attempt'},
+ 'security.logs_delete':{cat:'security',ar:'حذف سجلات من سجل العمليات',en:'Activity log records deleted'},
  'security.logging_toggle':{cat:'security',ar:'تشغيل/إيقاف التسجيل',en:'Logging switched on/off'},
  'data.export':{cat:'data',ar:'تصدير بيانات',en:'Data export'}
 };
@@ -2408,7 +2409,7 @@ function attachWrongAnswers(){
 }
 
 // ================= Activity Log (سجل العمليات) — page =================
-const alS={col:AL_COL,rows:[],cursor:null,exhausted:false,page:0,PER:25,tok:0,f:{user:'',uid:'',target:'',type:'',dept:'',team:'',status:'',period:'all',from:'',to:''}};
+const alS={sel:new Set(),col:AL_COL,rows:[],cursor:null,exhausted:false,page:0,PER:25,tok:0,f:{user:'',uid:'',target:'',type:'',dept:'',team:'',status:'',period:'all',from:'',to:''}};
 const alT=(a,b)=>lang==='ar'?a:b;
 const AL_ROLE={admin:['المدير','Manager'],leader:['قائد الفريق','Team Leader'],employee:['موظف','Employee'],guest:['زائر','Guest']};
 const alRoleLbl=r=>(AL_ROLE[r]||[r,r])[lang==='ar'?0:1];
@@ -2485,8 +2486,10 @@ function alRenderList(){
   const box=document.getElementById('alList'); if(!box) return;
   const from=alS.page*alS.PER, rows=alS.rows.slice(from,from+alS.PER), hasNext=alS.rows.length>from+alS.PER;
   if(!rows.length){ box.innerHTML='<p style="color:var(--muted)">'+alT('لا توجد عمليات مطابقة.','No matching operations.')+'</p>'; return; }
-  box.innerHTML=`<div class="table-wrap"><table><tr><th>${alT('التاريخ والوقت','Date & time')}</th><th>${alT('المستخدم','User')}</th><th>${alT('الدور','Role')}</th><th>${alT('نوع العملية','Operation')}</th><th>${alT('التفاصيل','Details')}</th><th>${alT('الحالة','Status')}</th><th></th></tr>
-  ${rows.map(r=>`<tr><td>${esc(alFmt(r))}</td><td>${esc(r.actorName||'-')}</td><td>${esc(alRoleLbl(r.actorRole))}</td><td>${esc(alTypeLbl(r.type))}</td>
+  const canDel=state.session.role==='admin'&&alS.col===AL_COL, allSel=rows.length&&rows.every(r=>alS.sel.has(r.id));
+  box.innerHTML=(canDel?`<div class="row no-print" style="margin-bottom:8px;align-items:center"><div style="flex:0 0 auto"><button class="btn danger" id="alDel" ${alS.sel.size?'':'disabled'}>🗑 ${alT('حذف المحدد','Delete selected')} (${alS.sel.size})</button></div></div>`:'')
+  +`<div class="table-wrap"><table><tr>${canDel?`<th><input type="checkbox" id="alSelAll" ${allSel?'checked':''} title="${alT('تحديد الكل','Select all')}"></th>`:''}<th>${alT('التاريخ والوقت','Date & time')}</th><th>${alT('المستخدم','User')}</th><th>${alT('الدور','Role')}</th><th>${alT('نوع العملية','Operation')}</th><th>${alT('التفاصيل','Details')}</th><th>${alT('الحالة','Status')}</th><th></th></tr>
+  ${rows.map(r=>`<tr>${canDel?`<td><input type="checkbox" class="alChk" value="${esc(r.id)}" ${alS.sel.has(r.id)?'checked':''}></td>`:''}<td>${esc(alFmt(r))}</td><td>${esc(r.actorName||'-')}</td><td>${esc(alRoleLbl(r.actorRole))}</td><td>${esc(alTypeLbl(r.type))}</td>
   <td style="max-width:320px;white-space:normal">${esc(alShort(lang==='ar'?r.description:(r.descriptionEn||r.description),140))}</td>
   <td><span class="badge ${r.status==='failed'?'bad':'ok'}">${r.status==='failed'?alT('فاشلة','Failed'):alT('ناجحة','Success')}</span></td>
   <td><button class="btn sec" data-alv="${esc(r.id)}">${alT('عرض التفاصيل','View details')}</button></td></tr>`).join('')}</table></div>
@@ -2494,7 +2497,7 @@ function alRenderList(){
 }
 async function alRefresh(reset){
   const tok=++alS.tok, box=document.getElementById('alList'); if(!box) return;
-  if(reset){ alS.rows=[]; alS.cursor=null; alS.exhausted=false; alS.page=0; }
+  if(reset){ alS.rows=[]; alS.cursor=null; alS.exhausted=false; alS.page=0; alS.sel.clear(); }
   box.innerHTML='<p style="color:var(--muted)">'+T('loading')+'</p>';
   try{ await alEnsurePage(); }catch(e){ console.error(e); if(tok===alS.tok) box.innerHTML='<p style="color:var(--bad)">'+alT('تعذر تحميل السجل. تأكد من فهارس Firebase والصلاحيات.','Could not load the log. Check Firebase indexes and rules.')+'</p>'; return; }
   if(tok===alS.tok) alRenderList();
@@ -2558,7 +2561,13 @@ function attachActivityLog(){
   ['alUser','alUid','alTarget'].forEach(id=>$(id).oninput=()=>{ clearTimeout(tm); tm=setTimeout(apply,350); });
   ['alType','alDept','alTeam','alStatus','alPeriod','alFrom','alTo'].forEach(id=>{ if($(id)) $(id).onchange=apply; });
   $('alReset').onclick=()=>{ ['alUser','alUid','alTarget','alFrom','alTo'].forEach(id=>$(id).value=''); ['alType','alDept','alTeam','alStatus'].forEach(id=>{ if($(id)) $(id).value=''; }); $('alPeriod').value='all'; apply(); };
+  $('alList').onchange=e=>{
+    const t=e.target;
+    if(t.id==='alSelAll'){ alS.rows.slice(alS.page*alS.PER,alS.page*alS.PER+alS.PER).forEach(r=>{ if(t.checked) alS.sel.add(r.id); else alS.sel.delete(r.id); }); alRenderList(); }
+    else if(t.classList.contains('alChk')){ if(t.checked) alS.sel.add(t.value); else alS.sel.delete(t.value); alRenderList(); }
+  };
   $('alList').onclick=async e=>{
+    if(e.target.id==='alDel'){ alDeleteSelected(); return; }
     const v=e.target.closest('[data-alv]'); if(v){ alShowDetails(v.dataset.alv); return; }
     if(e.target.id==='alPrev'&&alS.page>0){ alS.page--; alRenderList(); }
     if(e.target.id==='alNext'){ alS.page++; await alRefresh(false); }
@@ -2599,6 +2608,18 @@ async function alExportXlsx(){
 }
 
 
+// Admin only. The deletion itself is first written to the separate security log (who, when, how many, which ids).
+async function alDeleteSelected(){
+  if(state.session.role!=='admin'||alS.col!==AL_COL){ alDenied('delete activity logs'); alert(T('unauthorized')); return; }
+  const ids=[...alS.sel]; if(!ids.length) return;
+  if(!confirm(alT('حذف '+ids.length+' سجل نهائيًا؟ لا يمكن التراجع، وسيُسجَّل الحذف في سجل الأمان.','Permanently delete '+ids.length+' record(s)? This cannot be undone and will be noted in the security log.'))) return;
+  await logActivity({type:'security.logs_delete',targetName:String(ids.length),count:ids.length,newValue:{total:ids.length,ids:ids.slice(0,500)},
+    desc:['حذف '+ids.length+' سجل من سجل العمليات','Deleted '+ids.length+' activity log records']});
+  try{
+    for(let i=0;i<ids.length;i+=450){ const b=db.batch(); ids.slice(i,i+450).forEach(id=>b.delete(db.collection(AL_COL).doc(id))); await b.commit(); }
+    alS.rows=alS.rows.filter(r=>!alS.sel.has(r.id)); alS.sel.clear(); alRenderList(); alLoadStats();
+  }catch(e){ console.error(e); alert(alT('تعذر الحذف. تأكد أن قواعد Firestore تسمح بحذف activityLogs.','Delete failed. Make sure your Firestore rules allow deleting activityLogs.')); alRefresh(true); }
+}
 // ---------- Exam Timeline ----------
 function alOpenModal(title,html){
   const old=document.getElementById('alModal'); if(old) old.remove();
