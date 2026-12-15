@@ -37,6 +37,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:8px;border-bottom:1px solid var(--border);text-align:start}
 th{color:var(--muted);font-weight:600}
 .btn{background:var(--brand);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13px}
+.btnSpin{display:none;width:13px;height:13px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:lgSpin .7s linear infinite;margin-inline-end:6px;vertical-align:-2px}
+.btn.loading{opacity:.85;cursor:not-allowed;pointer-events:none}
+.btn.loading .btnSpin{display:inline-block}
 .btn:hover{background:var(--brand-d)}
 .btn.sec{background:transparent;color:var(--brand);border:1px solid var(--brand)}
 .btn.danger{background:var(--bad)}
@@ -44,6 +47,20 @@ th{color:var(--muted);font-weight:600}
 .badge.ok{background:#dcfce7;color:#166534}
 .badge.bad{background:#fee2e2;color:#991b1b}
 .badge.warn{background:#fef3c7;color:#92400e}
+.qreview-grid{display:grid;gap:14px;margin-top:14px}
+.qreview-card{border-inline-start:4px solid var(--border);transition:border-color .15s ease}
+.qreview-card.ok{border-inline-start-color:var(--ok)}
+.qreview-card.bad{border-inline-start-color:var(--bad)}
+.qreview-card.warn{border-inline-start-color:var(--warn)}
+.qreview-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.qreview-num{font-weight:700;color:var(--muted);font-size:12px;letter-spacing:.02em}
+.qreview-pts{font-size:12px;color:var(--muted);white-space:nowrap;font-weight:600}
+.qreview-row{margin-top:8px;font-size:14px;line-height:1.6}
+.qreview-row b{color:var(--muted);font-weight:600;display:block;font-size:12px;margin-bottom:2px}
+.qreview-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+.qreview-summary .kc{display:block;text-align:center}
+.qreview-summary .kc .v{font-size:20px}
+@media (max-width:760px){.qreview-row b{min-width:0}}
 label{font-size:12px;color:var(--muted);display:block;margin:8px 0 3px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>div{flex:1;min-width:150px}
@@ -334,9 +351,28 @@ const DICT={
     delete_leader_admin_only:'حذف القائد من صلاحيات المدير فقط.', delete_leader_confirm:'حذف قائد الفريق؟ لن يتم حذف الموظفين، فقط ارتباطهم بهذا القائد.',
     enter_new_code:'أدخل كود الدخول الجديد للقائد:', saving:'جارٍ الحفظ...',
     assign_title:'إسناد الاختبارات', choose_exam:'اختر اختبارًا', select_emps_assign:'حدد الموظفين المسند إليهم الاختبار:', select_all_shown:'تحديد كل المعروضين',
+    deselect_all_shown:'إلغاء تحديد الكل', team_leaders_label:'قادة الفرق (يمكن اختيار أكثر من قائد)',
+    no_leaders_available:'لا يوجد قادة فرق متاحون.', search_emp_name_id:'ابحث بالاسم أو الرقم الوظيفي...',
     assign_btn:'إسناد الاختبار', assign_need_exam:'اختر اختبارًا', assign_need_emp:'يرجى تحديد موظف واحد على الأقل لإسناد الاختبار إليه.',
-    assign_ok:'تم إسناد الاختبار بنجاح', deadline:'الموعد النهائي',
+    assign_ok:'تم إسناد الاختبار بنجاح', deadline:'الموعد النهائي', close:'إغلاق',
+    assigning_loading:'جاري الإسناد...', assign_duplicate_msg:'هذا الامتحان مسند بالفعل لهذا الموظف',
+    assign_report_title:'تقرير الإسناد', assign_report_total:'إجمالي المستهدفين', assign_report_success:'نجح',
+    assign_report_duplicate:'مسند بالفعل', assign_report_failed:'فشل',
+    cancel_selected_btn:'إلغاء إسناد المحدد', cancel_assignment_btn:'إلغاء الإسناد', canceling_loading:'جاري الإلغاء...',
+    cancel_denied_started_msg:'لا يمكن إلغاء الإسناد بعد بدء الموظف للامتحان',
+    cancel_already_msg:'هذا الإسناد ملغى بالفعل', cancel_not_found_msg:'تعذر العثور على هذا الإسناد (قد يكون محذوفًا).',
+    cancel_forbidden_msg:'لا تملك صلاحية إلغاء هذا الإسناد.', cancel_success_msg:'تم إلغاء الإسناد بنجاح.',
+    cancel_error_msg:'حدث خطأ أثناء إلغاء الإسناد.', assign_error_msg:'حدث خطأ أثناء تنفيذ عملية الإسناد.',
     results_title:'النتائج', wrong_title:'الإجابات الخاطئة', review_exams_title:'إدارة الاختبارات', review_results_title:'مراجعة الإجابات',
+    view_details_btn:'مراجعة التفاصيل', back_to_results:'عودة إلى النتائج', review_exam_title:'مراجعة الامتحان',
+    taken_on_lbl:'تاريخ الأداء', grading_status_lbl:'حالة التصحيح', questions_count_lbl:'عدد الأسئلة',
+    grading_done_lbl:'التصحيح مكتمل', grading_pending_lbl:'بانتظار التصحيح',
+    temp_score_lbl:'الدرجة المؤقتة', temp_score_note:'التصحيح لم يكتمل — لا تشمل هذه الدرجة الأسئلة الكتابية التي ما زالت بانتظار التصحيح.',
+    final_score_lbl:'الدرجة النهائية', your_answer_lbl:'إجابتك', correct_answer_lbl:'الإجابة الصحيحة',
+    q_status_pending:'بانتظار التصحيح', q_status_correct:'إجابة صحيحة', q_status_wrong:'إجابة خاطئة', q_status_partial:'درجة جزئية', q_status_unanswered:'لم تتم الإجابة',
+    points_lbl:'الدرجة', result_not_found:'تعذر العثور على هذه النتيجة.', result_unavailable_msg:'عرض النتيجة غير متاح لهذا الاختبار حسب إعدادات المسؤول.',
+    submit_success_review:'تم تسليم الامتحان بنجاح. يمكنك مراجعة الامتحان السابق بكل تفاصيله من صفحة النتائج الخاصة بك.',
+    submit_success_plain:'تم تسليم الاختبار بنجاح.', attempt_lbl:'محاولة',
     create_exam:'إنشاء اختبار جديد', edit_exam:'تعديل الاختبار', exam_name:'اسم الاختبار', pass_score:'درجة النجاح %', time_limit:'المدة (دقائق)',
     show_result_emp:'إظهار النتيجة للموظف', shuffle_q:'ترتيب عشوائي للأسئلة', shuffle_opt:'ترتيب عشوائي للاختيارات',
     select_questions:'اختر الأسئلة', exam_created:'تم إنشاء الاختبار بنجاح', exam_updated:'تم تحديث الاختبار بنجاح', enter_exam_name:'أدخل اسم الاختبار',
@@ -536,9 +572,28 @@ const DICT={
     delete_leader_admin_only:'Only admin can delete a leader.', delete_leader_confirm:'Delete team leader? Employees will not be deleted, only unlinked.',
     enter_new_code:'Enter new login code for the leader:', saving:'Saving...',
     assign_title:'Assign Exams', choose_exam:'Choose exam', select_emps_assign:'Select employees to assign:', select_all_shown:'Select all shown',
+    deselect_all_shown:'Deselect all', team_leaders_label:'Team leaders (you can pick more than one)',
+    no_leaders_available:'No team leaders available.', search_emp_name_id:'Search by name or employee ID...',
     assign_btn:'Assign exam', assign_need_exam:'Choose an exam', assign_need_emp:'Select at least one employee.',
-    assign_ok:'Exam assigned successfully', deadline:'Deadline',
+    assign_ok:'Exam assigned successfully', deadline:'Deadline', close:'Close',
+    assigning_loading:'Assigning...', assign_duplicate_msg:'This exam is already assigned to this employee',
+    assign_report_title:'Assignment report', assign_report_total:'Total targeted', assign_report_success:'Succeeded',
+    assign_report_duplicate:'Already assigned', assign_report_failed:'Failed',
+    cancel_selected_btn:'Cancel selected', cancel_assignment_btn:'Cancel', canceling_loading:'Cancelling...',
+    cancel_denied_started_msg:'The assignment cannot be cancelled after the employee has started the exam',
+    cancel_already_msg:'This assignment is already cancelled', cancel_not_found_msg:'This assignment could not be found (it may have been deleted).',
+    cancel_forbidden_msg:'You do not have permission to cancel this assignment.', cancel_success_msg:'The assignment was cancelled successfully.',
+    cancel_error_msg:'An error occurred while cancelling the assignment.', assign_error_msg:'An error occurred while assigning the exam.',
     results_title:'Results', wrong_title:'Wrong Answers', review_exams_title:'Manage Exams', review_results_title:'Review Answers',
+    view_details_btn:'Review details', back_to_results:'Back to Results', review_exam_title:'Exam Review',
+    taken_on_lbl:'Taken on', grading_status_lbl:'Grading status', questions_count_lbl:'Number of questions',
+    grading_done_lbl:'Grading complete', grading_pending_lbl:'Grading pending',
+    temp_score_lbl:'Temporary score', temp_score_note:'Grading is not complete yet — this score does not include written questions still awaiting grading.',
+    final_score_lbl:'Final score', your_answer_lbl:'Your answer', correct_answer_lbl:'Correct answer',
+    q_status_pending:'Awaiting grading', q_status_correct:'Correct', q_status_wrong:'Incorrect', q_status_partial:'Partial credit', q_status_unanswered:'Not answered',
+    points_lbl:'Points', result_not_found:'This result could not be found.', result_unavailable_msg:'Viewing the result for this exam is not available per admin settings.',
+    submit_success_review:'Your exam was submitted successfully. You can review it in full detail from your Results page.',
+    submit_success_plain:'Your exam was submitted successfully.', attempt_lbl:'Attempt',
     create_exam:'Create new exam', edit_exam:'Edit exam', exam_name:'Exam name', pass_score:'Pass score %', time_limit:'Duration (minutes)',
     show_result_emp:'Show result to employee', shuffle_q:'Shuffle questions', shuffle_opt:'Shuffle options',
     select_questions:'Select questions', exam_created:'Exam created successfully', exam_updated:'Exam updated successfully', enter_exam_name:'Enter exam name',
@@ -727,7 +782,7 @@ const AL_SKIP=new Set(['notifications','activityLogs','securityLogs']);
 const AL_SEC_COL='securityLogs';
 // Security events: written to a SEPARATE collection and never affected by the on/off switch.
 const AL_SECURITY=new Set(['security.logs_delete','auth.login_failed','leader.create','leader.delete','leader.credential_change','leader.dept_change','settings.password_change','security.unauthorized_access','security.logging_toggle']);
-const AL_EMP_VIEWS=new Set(['emp-home','emp-results','emp-profile','emp-messages','suggest-question','take-exam']);
+const AL_EMP_VIEWS=new Set(['emp-home','emp-results','emp-review','emp-profile','emp-messages','suggest-question','take-exam']);
 const AL_SECRET=/pass|pwd|token|secret|^code$/i;
 const AL_OMIT=new Set(['answers']);
 const AL_TYPES={
@@ -784,6 +839,8 @@ const AL_TYPES={
  'grading.start':{cat:'grading',ar:'بدء تصحيح',en:'Grading started'},
  'grading.reopen':{cat:'grading',ar:'إعادة فتح اختبار للتصحيح',en:'Re-opened for grading'},
  'assignment.bulk_assign':{cat:'assignments',ar:'إسناد جماعي',en:'Bulk assignment'},
+ 'assignment.duplicate_blocked':{cat:'assignments',ar:'منع إسناد مكرر',en:'Duplicate assignment prevented'},
+ 'assignment.cancel_denied':{cat:'assignments',ar:'رفض إلغاء إسناد',en:'Assignment cancellation denied'},
  'security.unauthorized_access':{cat:'security',ar:'محاولة وصول غير مصرح بها',en:'Unauthorized access attempt'},
  'security.logs_delete':{cat:'security',ar:'حذف سجلات من سجل العمليات',en:'Activity log records deleted'},
  'security.logging_toggle':{cat:'security',ar:'تشغيل/إيقاف التسجيل',en:'Logging switched on/off'},
@@ -898,15 +955,37 @@ async function alLogGradingStart(rid){
       desc:[AL_TYPES[t].ar+': '+nm+(en?' — '+en:''),AL_TYPES[t].en+': '+nm+(en?' — '+en:'')]});
   }catch(e){ console.error(e); }
 }
-async function alLogBulkAssign(examId,deadline,picked,okIds){
+// One consolidated log entry for a bulk assignment run (instead of one entry per employee), carrying the full
+// success/duplicate/failed breakdown so the report in the Activity Log matches the on-screen report exactly.
+async function alLogBulkAssign(examId,deadline,report){
   if(!(await alIsEnabled())) return;
-  const en=await alExamName(examId), okSet=new Set(okIds), emps=picked.filter(e=>okSet.has(e.id));
-  const sc=new Set(); emps.forEach(e=>{ if(e.dept) sc.add('dept:'+e.dept); if(e.teamLeaderId) sc.add('leader:'+e.teamLeaderId); });
-  const depts=[...new Set(emps.map(e=>e.dept||''))];
-  logActivity({type:'assignment.bulk_assign',targetId:examId,targetName:en,examIds:[examId],count:emps.length,status:emps.length?'success':'failed',
+  const en=await alExamName(examId);
+  const all=[...report.success,...report.duplicate,...report.failed];
+  const sc=new Set(); all.forEach(e=>{ if(e.dept) sc.add('dept:'+e.dept); if(e.teamLeaderId) sc.add('leader:'+e.teamLeaderId); });
+  const depts=[...new Set(all.map(e=>e.dept||''))];
+  const trim=list=>list.slice(0,300).map(e=>({id:e.id,name:e.name||e.id,reason:e.reason||undefined,detail:e.detail||undefined}));
+  logActivity({type:'assignment.bulk_assign',targetId:examId,targetName:en,examIds:[examId],count:report.success.length,
+    status:report.success.length?'success':'failed',
     dept:depts.length===1?depts[0]:'',extraScopes:[...sc],
-    newValue:{examId,examName:en,deadline:deadline||null,count:emps.length,failed:picked.length-emps.length,employees:emps.slice(0,300).map(e=>({id:e.id,name:e.name||e.id}))},
-    desc:['إسناد الاختبار «'+en+'» إلى '+emps.length+' موظف','Exam "'+en+'" assigned to '+emps.length+' employees']});
+    newValue:{examId,examName:en,deadline:deadline||null,total:report.total,
+      successCount:report.success.length,duplicateCount:report.duplicate.length,failedCount:report.failed.length,
+      success:trim(report.success),duplicate:trim(report.duplicate),failed:trim(report.failed)},
+    desc:['إسناد الاختبار «'+en+'» إلى '+report.success.length+' من '+report.total+' موظف',
+          'Exam "'+en+'" assigned to '+report.success.length+' of '+report.total+' employees']});
+}
+// Per-employee assignment event (single assignment, a reassignment after a prior cycle, or a blocked duplicate/cancel).
+// Shared by the single-employee path, the bulk path's duplicate detections, and the cancel flow.
+async function alAssignmentEvent(type,examId,employeeId,opts){
+  opts=opts||{};
+  try{
+    const emp=await alEmp(employeeId), en=await alExamName(examId);
+    const nm=emp?emp.name:(employeeId||''), lab=AL_TYPES[type]||{ar:type,en:type};
+    logActivity({type,targetId:opts.targetId||employeeId,targetName:nm,examIds:[examId],
+      dept:emp?(emp.dept||''):'',teamLeaderId:emp?(emp.teamLeaderId||''):'',
+      status:opts.status||'success',reason:opts.reason||'',
+      newValue:{examId,examName:en,employeeId,employeeName:nm,assignmentId:opts.targetId||null},
+      desc:[lab.ar+': '+nm+(en?' — '+en:''),lab.en+': '+nm+(en?' — '+en:'')]});
+  }catch(e){ console.error(e); }
 }
 function alLogExport(what,n){ logActivity({type:'data.export',targetName:what,newValue:n!=null?{records:n}:null,desc:['تصدير بيانات: '+what,'Data export: '+what]}); }
 
@@ -1128,7 +1207,7 @@ function examDeptMatches(ex,empDept){
 // or (b) the exam is published (active) and matches the employee's department (or is general).
 function employeeCanAccessExam(ex,emp,assignments){
   if(!ex||!emp) return false;
-  const hasAssignment=(assignments||[]).some(a=>a.employeeId===emp.id && a.examId===ex.id);
+  const hasAssignment=(assignments||[]).some(a=>a.employeeId===emp.id && a.examId===ex.id && a.status!=='ملغي');
   if(hasAssignment) return true;
   if(!ex.active) return false;
   return examDeptMatches(ex,emp.dept);
@@ -1384,7 +1463,8 @@ async function routeRender(){
   else if(v==='suggest-question'){ main.innerHTML=await suggestQuestionView(); attachSuggestQuestion(); }
   else if(v==='emp-profile'){ main.innerHTML=await empProfileView(); attachEmpProfile(); }
   else if(v==='emp-home'){ main.innerHTML=await empHomeView(); attachEmpHome(); }
-  else if(v==='emp-results'){ main.innerHTML=await empResultsView(); }
+  else if(v==='emp-results'){ main.innerHTML=await empResultsView(); attachEmpResults(); }
+  else if(v==='emp-review'){ main.innerHTML=await empReviewView(); attachEmpReview(); }
   else if(v==='take-exam'){ main.innerHTML=await takeExamView(); attachTakeExam(); }
   else if(state.session && state.session.role==='leader'){ alDenied(v); state.view='reports'; main.innerHTML=await reportsView(); attachReports(); }
   else main.innerHTML=await dashboardView();
@@ -2205,6 +2285,163 @@ function attachEmployeesTeams(){
 }
 
 // ---------- ADMIN: assign ----------
+// Assignment data-layer safety (duplicate prevention + safe cancel):
+// Assignment status lifecycle: 'مغلق' (assigned, not started) -> 'قيد التنفيذ' (employee opened it) -> 'مكتمل' (submitted).
+// A cancelled assignment becomes 'ملغي' (soft-cancel: the row stays in Firestore, nothing is ever deleted).
+// "Active" (blocks a duplicate assignment, and is the only state a cancel is allowed from) = 'مغلق' or missing status.
+function asgIsActive(status){ return !status || status==='مغلق'; }
+function asgIsStarted(status){ return status==='قيد التنفيذ'; }
+
+// Creates one assignment, but only after verifying — inside a Firestore transaction, keyed on the real
+// examId+employeeId (never on names) — that no other assignment for this exact pair is currently active or
+// in progress. The read-then-write happens atomically, so two simultaneous clicks (or two different admin
+// sessions assigning the same pair at once) can never both succeed: Firestore serializes the two transactions,
+// and the second one sees the first one's committed write and is correctly blocked.
+// Returns {ok:true,id} | {ok:false,reason:'duplicate'|'error'}.
+// Non-transactional fallback: same duplicate check and same write, just without the transaction wrapper.
+// Used only if the transaction attempt itself fails (e.g. a query-inside-a-transaction isn't accepted by
+// this particular Firestore SDK/runtime) — keeps the feature working, just without the extra race-proofing.
+async function createAssignmentPlain(examId,employeeId,deadline){
+  const col=db.collection('assignments');
+  const snap=await col.where('examId','==',examId).where('employeeId','==',employeeId).get();
+  let blocked=false, hadPrevious=false;
+  snap.forEach(d=>{ hadPrevious=true; const st=d.data().status; if(asgIsActive(st)||asgIsStarted(st)) blocked=true; });
+  if(blocked) return {blocked:true};
+  const ref=col.doc(uid());
+  await ref.set({examId,employeeId,deadline,status:'مغلق'});
+  return {blocked:false,id:ref.id,isReassignment:hadPrevious};
+}
+async function createAssignmentSafe(examId,employeeId,deadline){
+  const col=db.collection('assignments');
+  let txErr=null;
+  try{
+    let outcome;
+    try{
+      outcome=await db.runTransaction(async tx=>{
+        const snap=await tx.get(col.where('examId','==',examId).where('employeeId','==',employeeId));
+        let blocked=false, hadPrevious=false;
+        snap.forEach(d=>{ hadPrevious=true; const st=d.data().status; if(asgIsActive(st)||asgIsStarted(st)) blocked=true; });
+        if(blocked) return {blocked:true};
+        const ref=col.doc(uid());
+        tx.set(ref,{examId,employeeId,deadline,status:'مغلق'});
+        return {blocked:false,id:ref.id,isReassignment:hadPrevious};
+      });
+    }catch(e1){
+      console.error('assignment transaction failed, falling back to a plain check-then-create:',e1);
+      txErr=e1;
+      outcome=await createAssignmentPlain(examId,employeeId,deadline);
+    }
+    if(outcome.blocked){
+      await alAssignmentEvent('assignment.duplicate_blocked',examId,employeeId,{status:'failed',reason:'already_assigned'});
+      return {ok:false,reason:'duplicate'};
+    }
+    return {ok:true,id:outcome.id,isReassignment:outcome.isReassignment};
+  }catch(e){
+    console.error(e);
+    const detail=(e&&e.message)||(txErr&&txErr.message)||'';
+    await alAssignmentEvent('assignment.assign',examId,employeeId,{status:'failed',reason:(e&&e.code)||'error'});
+    return {ok:false,reason:'error',detail};
+  }
+}
+// Cancels one assignment, but only after re-reading its CURRENT state from Firestore inside a transaction —
+// never trusting whatever status was already rendered in the browser. Soft-cancel only: the document is
+// updated to status 'ملغي', never deleted, so no historical data is ever lost.
+// A leader may only cancel an assignment for an exam they created themselves (same scope rule already used
+// everywhere else for leaders) — re-verified here too, not only via what the UI happened to show them.
+// Returns {ok:true} | {ok:false,reason:'not_found'|'forbidden'|'already_cancelled'|'started'|'completed'|'error'}.
+// Non-transactional fallback for the same check-then-update, used only if the transaction itself fails for
+// an environment-specific reason — keeps the feature working, just without the extra race-proofing.
+async function cancelAssignmentPlain(assignmentId){
+  const s=state.session;
+  const aRef=db.collection('assignments').doc(assignmentId);
+  const aSnap=await aRef.get();
+  if(!aSnap.exists) return {reason:'not_found'};
+  const a=aSnap.data();
+  if(s.role==='leader'){
+    const exSnap=await db.collection('exams').doc(a.examId).get();
+    const ex=exSnap.exists?exSnap.data():null;
+    if(!ex||ex.createdBy!==s.id) return {reason:'forbidden',examId:a.examId,employeeId:a.employeeId};
+  }
+  const st=a.status;
+  if(st==='ملغي') return {reason:'already_cancelled',examId:a.examId,employeeId:a.employeeId};
+  if(st==='مكتمل') return {reason:'completed',examId:a.examId,employeeId:a.employeeId};
+  if(asgIsStarted(st)) return {reason:'started',examId:a.examId,employeeId:a.employeeId};
+  await aRef.update({status:'ملغي',canceledAt:firebase.firestore.FieldValue.serverTimestamp(),canceledBy:alActor().id});
+  return {reason:null,examId:a.examId,employeeId:a.employeeId};
+}
+async function cancelAssignmentSafe(assignmentId){
+  const s=state.session;
+  const aRef=db.collection('assignments').doc(assignmentId);
+  let examId=null, employeeId=null, txErr=null;
+  try{
+    let outcome;
+    try{
+      outcome=await db.runTransaction(async tx=>{
+        const aSnap=await tx.get(aRef);
+        if(!aSnap.exists) return {reason:'not_found'};
+        const a=aSnap.data(); examId=a.examId; employeeId=a.employeeId;
+        if(s.role==='leader'){
+          const exSnap=await tx.get(db.collection('exams').doc(a.examId));
+          const ex=exSnap.exists?exSnap.data():null;
+          if(!ex||ex.createdBy!==s.id) return {reason:'forbidden'};
+        }
+        const st=a.status;
+        if(st==='ملغي') return {reason:'already_cancelled'};
+        if(st==='مكتمل') return {reason:'completed'};
+        if(asgIsStarted(st)) return {reason:'started'};
+        tx.update(aRef,{status:'ملغي',canceledAt:firebase.firestore.FieldValue.serverTimestamp(),canceledBy:alActor().id});
+        return {reason:null};
+      });
+    }catch(e1){
+      console.error('cancel transaction failed, falling back to a plain check-then-update:',e1);
+      txErr=e1;
+      outcome=await cancelAssignmentPlain(assignmentId);
+      if(outcome.examId){ examId=outcome.examId; employeeId=outcome.employeeId; }
+    }
+    if(outcome.reason){
+      if(examId && (outcome.reason==='started'||outcome.reason==='completed')){
+        await alAssignmentEvent('assignment.cancel_denied',examId,employeeId,{targetId:assignmentId,status:'failed',reason:outcome.reason});
+      }
+      return {ok:false,reason:outcome.reason};
+    }
+    await alAssignmentEvent('assignment.cancel',examId,employeeId,{targetId:assignmentId,status:'success'});
+    return {ok:true};
+  }catch(e){
+    console.error(e);
+    return {ok:false,reason:'error',detail:(e&&e.message)||(txErr&&txErr.message)||''};
+  }
+}
+
+// Set right after doAssign finishes; assignView() renders it, then it's cleared when dismissed or the view changes.
+let lastAssignReport=null;
+function assignFailReasonLabel(reason,detail){
+  const map={
+    already_assigned:[T('assign_duplicate_msg')],
+    error:[lang==='ar'?'حدث خطأ أثناء الإسناد':'An error occurred while assigning']
+  };
+  const base=(map[reason]||[lang==='ar'?'سبب غير معروف':'Unknown reason'])[0];
+  return detail ? base+' — '+detail : base;
+}
+function assignReportHtml(r){
+  const row=(e,badgeCls,label)=>`<tr><td>${esc(e.name)}</td><td><span class="badge ${badgeCls}">${esc(label)}</span></td></tr>`;
+  const rows=[
+    ...r.duplicate.map(e=>row(e,'warn',T('assign_duplicate_msg'))),
+    ...r.failed.map(e=>row(e,'bad',assignFailReasonLabel(e.reason,e.detail)))
+  ].join('');
+  return `<div class="card" style="border-inline-start:4px solid ${r.failed.length||r.duplicate.length?'var(--warn)':'var(--ok)'}">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <h3 style="margin:0">${T('assign_report_title')}</h3>
+      <button class="btn sec" id="dismissAssignReport" style="padding:4px 10px">${T('close')||'×'}</button>
+    </div>
+    <div class="qreview-summary">
+      <div class="kc"><div><div class="l">${T('assign_report_total')}</div><div class="v">${r.total}</div></div></div>
+      <div class="kc"><div><div class="l">${T('assign_report_success')}</div><div class="v" style="color:var(--ok)">${r.success.length}</div></div></div>
+      <div class="kc"><div><div class="l">${T('assign_report_duplicate')}</div><div class="v" style="color:var(--warn)">${r.duplicate.length}</div></div></div>
+      <div class="kc"><div><div class="l">${T('assign_report_failed')}</div><div class="v" style="color:var(--bad)">${r.failed.length}</div></div></div>
+    </div>
+    ${rows?`<div class="table-wrap" style="margin-top:12px"><table><tr><th>${T('col_employee')}</th><th>${T('col_status')}</th></tr>${rows}</table></div>`:''}
+  </div>`;
+}
 async function assignView(){
   const [exams0,emps,assignments0,leaders0] = await Promise.all([listAll('exams'),listAll('employees'),listAll('assignments'),listAll('teamLeaders')]);
   const exams=ownExams(exams0); const leaders=visibleLeaders(leaders0);
@@ -2212,6 +2449,7 @@ async function assignView(){
   const depts=[...new Set(emps.map(e=>e.dept).filter(Boolean))];
 
   return `<h1>${T('assign_title')}</h1>
+  ${lastAssignReport?assignReportHtml(lastAssignReport):''}
   <div class="card">
     <div class="row">
       <div>
@@ -2226,145 +2464,258 @@ async function assignView(){
         </select>
       </div>
       <div>
-        <label>الفريق (قائد الفريق)</label>
-        <select id="aTeam" style="width:100%">
-          <option value="">${T('all_teams')}</option>
-          ${leaders.map(l=>`<option value="${l.id}">${l.name}</option>`).join('')}
-        </select>
-      </div>
-      <div>
         <label>آخر موعد (Deadline)</label>
         <input id="aDeadline" type="date" style="width:100%">
       </div>
     </div>
-    
+
     <div style="margin-top:14px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <label style="font-weight:600">${T('team_leaders_label')}</label>
+      <div id="aTeamList" style="max-height:140px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px;margin-top:4px">
+        <!-- يتم ملء قادة الفرق ديناميكيًا -->
+      </div>
+    </div>
+
+    <div style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px">
         <label style="margin:0;font-weight:600">${T('select_emps_for_exam')}</label>
-        <div>
-          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:12px;color:var(--brand)">
-            <input type="checkbox" id="aPickAllEmps"> تحديد كل المعروضين
-          </label>
+        <div style="display:flex;gap:10px">
+          <button type="button" id="aSelectAllEmps" style="background:none;border:none;color:var(--brand);cursor:pointer;font-size:12px;padding:0">${T('select_all_shown')}</button>
+          <button type="button" id="aDeselectAllEmps" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0">${T('deselect_all_shown')}</button>
         </div>
       </div>
-      <div id="assignEmpsContainer" style="max-height:200px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px">
+      <input id="aEmpSearch" placeholder="${T('search_emp_name_id')}" style="width:100%;margin-bottom:8px">
+      <div id="assignEmpsContainer" style="max-height:260px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px">
         <!-- يتم ملء الموظفين ديناميكياً -->
       </div>
     </div>
     
-    <button class="btn" id="doAssign" style="margin-top:12px">إسناد الاختبار للمحددين</button>
+    <button class="btn" id="doAssign" style="margin-top:12px"><span class="btnSpin"></span><span id="doAssignLabel">إسناد الاختبار للمحددين</span></button>
   </div>
 
   <div class="card"><h3>الإسنادات الحالية</h3>
-  <button class="btn danger" id="aBulkDelete" style="margin-bottom:8px">${T('bulk_delete')}</button>
-  <div class="table-wrap"><table><tr><th><input type="checkbox" id="aSelectAll"></th><th>${T('col_exam')}</th><th>${T('col_employee')}</th><th>${T('col_dept')}</th><th>${T('col_team')}</th><th>الموعد النهائي</th><th>${T('col_status')}</th></tr>
+  <button class="btn danger" id="aBulkCancel" style="margin-bottom:8px"><span class="btnSpin"></span><span id="aBulkCancelLabel">${T('cancel_selected_btn')}</span></button>
+  <div class="table-wrap"><table><tr><th><input type="checkbox" id="aSelectAll"></th><th>${T('col_exam')}</th><th>${T('col_employee')}</th><th>${T('col_dept')}</th><th>${T('col_team')}</th><th>الموعد النهائي</th><th>${T('col_status')}</th><th></th></tr>
   ${assignments.map(a=>{
     const ex=exams.find(x=>x.id===a.examId), em=emps.find(x=>x.id===a.employeeId);
     const ld=em?leaders.find(l=>l.id===em.teamLeaderId):null;
-    // Status lifecycle: 'مغلق' when first assigned (not yet started), 'مكتمل' once the employee submits.
-    // Older assignments created before this field existed have no status — treated as 'مغلق' for display only.
+    // Status lifecycle: 'مغلق' (assigned, not started) -> 'قيد التنفيذ' (opened) -> 'مكتمل' (submitted).
+    // 'ملغي' = soft-cancelled (row kept, just hidden from the employee). Legacy docs with no status = 'مغلق'.
     const statusLabel = a.status || 'مغلق';
-    const badgeCls = statusLabel==='مكتمل' ? 'ok' : 'warn';
-    return `<tr><td><input type="checkbox" class="aChk" value="${a.id}"></td><td>${ex?ex.name:'-'}</td><td>${em?em.name:'-'}</td><td>${em?(em.dept||'-'):'-'}</td><td>${ld?ld.name:'-'}</td><td>${a.deadline||'-'}</td><td><span class="badge ${badgeCls}">${statusLabel}</span></td></tr>`;
-  }).join('') || '<tr><td colspan=7 style="color:var(--muted)">لا توجد إسنادات بعد.</td></tr>'}
+    const badgeCls = statusLabel==='مكتمل'?'ok' : statusLabel==='ملغي'?'bad' : 'warn';
+    const canCancel = asgIsActive(a.status);
+    return `<tr><td><input type="checkbox" class="aChk" value="${a.id}"></td><td>${ex?esc(ex.name):'-'}</td><td>${em?esc(em.name):'-'}</td><td>${em?esc(em.dept||'-'):'-'}</td><td>${ld?esc(ld.name):'-'}</td><td>${a.deadline||'-'}</td><td><span class="badge ${badgeCls}">${statusLabel}</span></td>
+      <td>${canCancel?`<button class="btn sec" data-cancel="${a.id}" style="padding:4px 10px;white-space:nowrap">${T('cancel_assignment_btn')}</button>`:''}</td></tr>`;
+  }).join('') || '<tr><td colspan=8 style="color:var(--muted)">لا توجد إسنادات بعد.</td></tr>'}
   </table></div></div>`;
 }
 
 function attachAssign(){
   let allEmps = [], allLeaders = [];
+  // Which team leaders are currently checked, and which employees are currently checked. Both are kept here
+  // (not read back from the DOM) so that typing in the search box — which only hides non-matching rows —
+  // can never silently lose a selection the admin already made.
+  const assignSelectedTeamIds = new Set();
+  const assignSelectedEmpIds = new Set();
 
-  const updateEmpsList = () => {
+  // The scope-defining filters are department + chosen team leaders (search text is display-only, see below).
+  const scopedEmps = () => {
     const deptVal = document.getElementById('aDept').value;
-    const teamVal = document.getElementById('aTeam').value;
-    const container = document.getElementById('assignEmpsContainer');
-    
-    let filtered = allEmps;
-    if (deptVal) filtered = filtered.filter(e => e.dept === deptVal);
-    if (teamVal) filtered = filtered.filter(e => e.teamLeaderId === teamVal);
+    let list = allEmps;
+    if (deptVal) list = list.filter(e => e.dept === deptVal);
+    if (assignSelectedTeamIds.size) list = list.filter(e => assignSelectedTeamIds.has(e.teamLeaderId));
+    // De-dupe by the employee's own stable id — an employee appearing under more than one matching
+    // leader (shouldn't normally happen since teamLeaderId is single-valued, but guards against it anyway).
+    const seen=new Set(), out=[];
+    for(const e of list){ if(!seen.has(e.id)){ seen.add(e.id); out.push(e); } }
+    return out;
+  };
 
-    if(!filtered.length){
+  const renderEmpsList = () => {
+    const container = document.getElementById('assignEmpsContainer');
+    const searchEl = document.getElementById('aEmpSearch');
+    const searchVal = (searchEl?searchEl.value:'').trim().toLowerCase();
+    const scoped = scopedEmps();
+
+    // A previously-selected employee who fell outside the current dept/leader scope is unselected
+    // automatically; search text never does this (it only hides rows, it doesn't change the scope).
+    const scopedIds = new Set(scoped.map(e=>e.id));
+    [...assignSelectedEmpIds].forEach(id=>{ if(!scopedIds.has(id)) assignSelectedEmpIds.delete(id); });
+
+    const shown = searchVal
+      ? scoped.filter(e => (e.name||'').toLowerCase().includes(searchVal) || String(e.empId||'').toLowerCase().includes(searchVal))
+      : scoped;
+
+    if(!shown.length){
       container.innerHTML = '<p style="color:var(--muted);margin:0;font-size:13px">لا يوجد موظفون يطابقون خيارات البحث الحالية.</p>';
       return;
     }
 
-    container.innerHTML = filtered.map(e => {
+    container.innerHTML = shown.map(e => {
       const ld = allLeaders.find(l=>l.id===e.teamLeaderId);
+      const checked = assignSelectedEmpIds.has(e.id) ? 'checked' : '';
       return `<div class="qopt">
-        <input type="checkbox" class="assignEmpChk" value="${e.id}">
-        <span>${e.name} <small style="color:var(--muted)">(${e.dept || T('no_dept')}${ld ? ' - فريق: '+ld.name : ''})</small></span>
+        <input type="checkbox" class="assignEmpChk" value="${e.id}" ${checked}>
+        <span>${esc(e.name)}${e.empId?' <small style="color:var(--muted)">#'+esc(e.empId)+'</small>':''} <small style="color:var(--muted)">(${esc(e.dept || T('no_dept'))}${ld ? ' - '+T('team_leader_label')+': '+esc(ld.name) : ''})</small></span>
       </div>`;
     }).join('');
 
-    const pickAll = document.getElementById('aPickAllEmps');
-    if(pickAll) pickAll.checked = false;
+    container.querySelectorAll('.assignEmpChk').forEach(chk=>{
+      chk.onchange = () => { if(chk.checked) assignSelectedEmpIds.add(chk.value); else assignSelectedEmpIds.delete(chk.value); };
+    });
   };
 
   const updateTeamsOptions = () => {
     const deptVal = document.getElementById('aDept').value;
-    const teamSelect = document.getElementById('aTeam');
+    const teamListEl = document.getElementById('aTeamList');
     let validLeaders = allLeaders;
-    
     if (deptVal) {
       const deptsEmps = allEmps.filter(e => e.dept === deptVal);
-      const leaderIds = [...new Set(deptsEmps.map(e => e.teamLeaderId).filter(Boolean))];
-      validLeaders = allLeaders.filter(l => leaderIds.includes(l.id));
+      const leaderIds = new Set(deptsEmps.map(e => e.teamLeaderId).filter(Boolean));
+      validLeaders = allLeaders.filter(l => leaderIds.has(l.id));
     }
-    
-    teamSelect.innerHTML = `<option value="">${T('all_teams')}</option>` + 
-      validLeaders.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+    // A chosen leader that no longer matches the department filter is unchecked automatically — this,
+    // in turn, drops its employees out of scope the next time renderEmpsList() prunes selections.
+    const validIds = new Set(validLeaders.map(l=>l.id));
+    [...assignSelectedTeamIds].forEach(id=>{ if(!validIds.has(id)) assignSelectedTeamIds.delete(id); });
+
+    teamListEl.innerHTML = validLeaders.length
+      ? validLeaders.map(l=>`<div class="qopt"><input type="checkbox" class="aTeamChk" value="${l.id}" ${assignSelectedTeamIds.has(l.id)?'checked':''}><span>${esc(l.name)}</span></div>`).join('')
+      : `<p style="color:var(--muted);margin:0;font-size:12px">${T('no_leaders_available')}</p>`;
+
+    teamListEl.querySelectorAll('.aTeamChk').forEach(chk=>{
+      chk.onchange = () => {
+        if(chk.checked) assignSelectedTeamIds.add(chk.value); else assignSelectedTeamIds.delete(chk.value);
+        renderEmpsList();
+      };
+    });
   };
 
   Promise.all([listAll('employees'), listAll('teamLeaders')]).then(([emps, leaders]) => {
     allEmps = emps;
-    allLeaders = leaders;
-    updateEmpsList();
+    allLeaders = visibleLeaders(leaders); // same existing scoping: a leader session only ever sees themself
+    updateTeamsOptions();
+    renderEmpsList();
   });
 
   document.getElementById('aDept').onchange = () => {
     updateTeamsOptions();
-    updateEmpsList();
-  };
-  
-  document.getElementById('aTeam').onchange = () => {
-    updateEmpsList();
+    renderEmpsList();
   };
 
-  const pickAll = document.getElementById('aPickAllEmps');
-  if(pickAll) {
-    pickAll.onchange = () => {
-      document.querySelectorAll('.assignEmpChk').forEach(chk => chk.checked = pickAll.checked);
-    };
-  }
+  const searchInput = document.getElementById('aEmpSearch');
+  if(searchInput) searchInput.oninput = () => renderEmpsList(); // display-only filter — never touches selections
 
+  const selAllBtn = document.getElementById('aSelectAllEmps');
+  if(selAllBtn) selAllBtn.onclick = () => {
+    // Selects only the rows currently visible (respecting dept/leaders/search), never the whole hidden scope.
+    document.querySelectorAll('.assignEmpChk').forEach(chk=>{ chk.checked=true; assignSelectedEmpIds.add(chk.value); });
+  };
+  const deselAllBtn = document.getElementById('aDeselectAllEmps');
+  if(deselAllBtn) deselAllBtn.onclick = () => {
+    document.querySelectorAll('.assignEmpChk').forEach(chk=>{ chk.checked=false; assignSelectedEmpIds.delete(chk.value); });
+  };
+
+  const dismissReportBtn = document.getElementById('dismissAssignReport');
+  if (dismissReportBtn) dismissReportBtn.onclick = () => { lastAssignReport=null; routeRender(); };
+
+  // Guard flag in addition to disabling the button: belt-and-braces against a second click slipping through
+  // (e.g. a very fast double-click before the disabled state has visibly taken effect).
+  let assignInFlight = false;
   document.getElementById('doAssign').onclick = async () => {
+    if (assignInFlight) return;
     const examId = document.getElementById('aExam').value;
     const deadline = document.getElementById('aDeadline').value;
     if (!examId) return alert(T('assign_need_exam'));
+    const selectedEmpIds = [...assignSelectedEmpIds];
+    if (!selectedEmpIds.length) { alert(T('assign_need_emp')); return; }
 
-    const selectedEmpIds = [...document.querySelectorAll('.assignEmpChk:checked')].map(c => c.value);
-    if (!selectedEmpIds.length) {
-      alert(T('assign_need_emp'));
-      return;
+    assignInFlight = true;
+    const btn=document.getElementById('doAssign'), label=document.getElementById('doAssignLabel');
+    const prevLabel=label.textContent;
+    btn.disabled=true; btn.classList.add('loading'); label.textContent=T('assigning_loading');
+    try{
+      const bulk = selectedEmpIds.length > 1;
+      const empsAll = await listAll('employees');
+      // Each employee is handled independently (its own Firestore transaction): one failing or being a
+      // duplicate never stops or rolls back the others, and nothing already assigned is ever re-created.
+      const report = {total:selectedEmpIds.length, success:[], duplicate:[], failed:[]};
+      for (const id of selectedEmpIds) {
+        const empObj = empsAll.find(e=>e.id===id) || {id,name:id};
+        const res = await createAssignmentSafe(examId, id, deadline);
+        if (res.ok){
+          report.success.push(empObj);
+          // Bulk runs get ONE consolidated log entry below instead of one per employee (existing convention).
+          if (!bulk) await alAssignmentEvent(res.isReassignment?'assignment.reassign':'assignment.assign', examId, id, {targetId:res.id, status:'success'});
+        } else if (res.reason==='duplicate'){ report.duplicate.push(empObj); }
+        else { report.failed.push({...empObj, reason:res.reason, detail:res.detail}); }
+      }
+      if (bulk) await alLogBulkAssign(examId, deadline, report);
+      if (bulk || report.duplicate.length || report.failed.length) {
+        // Never a plain "success" message if anything was skipped or failed — show the full breakdown instead.
+        lastAssignReport = report;
+      } else {
+        alert(T('assign_ok'));
+        lastAssignReport = null;
+      }
+    } catch(e){
+      console.error(e);
+      alert(T('assign_error_msg'));
+    } finally {
+      // Always restored, on every path (success, partial, or a thrown error).
+      assignInFlight = false;
+      btn.disabled=false; btn.classList.remove('loading'); label.textContent=prevLabel;
+      state.view = 'assign';
+      routeRender();
     }
-
-    // more than one employee => ONE organised "bulk assignment" event (with the employee list) instead of N separate rows
-    const bulk = selectedEmpIds.length > 1, okIds = [];
-    const empsAll = bulk ? await listAll('employees') : [];
-    for (const id of selectedEmpIds) {
-      // status starts 'مغلق' (assigned, not yet opened/completed by the employee) — see finishExam for the
-      // transition to 'مكتمل', and attachGrading's saveGrade for the final removal once graded/approved.
-      const ok = await setDoc('assignments', uid(), { examId, employeeId: id, deadline, status:'مغلق' }, bulk?{silent:true}:undefined);
-      if (ok) okIds.push(id);
-    }
-    if (bulk) await alLogBulkAssign(examId, deadline, selectedEmpIds.map(id=>empsAll.find(e=>e.id===id)||{id,name:id}), okIds);
-
-    alert(`تم إسناد الاختبار بنجاح إلى ${selectedEmpIds.length} موظف.`);
-    state.view = 'assign';
-    routeRender();
   };
 
-  const aBulk = document.getElementById('aBulkDelete');
-  if (aBulk) aBulk.onclick = () => bulkDeleteSelected('assignments', 'aChk');
+  // Per-row cancel: a fresh transaction re-reads this exact assignment's CURRENT status before cancelling it,
+  // so a stale row on screen can never cancel something that has actually already started or been submitted.
+  document.querySelectorAll('[data-cancel]').forEach(b=>{
+    b.onclick = async () => {
+      if (b.disabled) return;
+      const prev=b.textContent; b.disabled=true; b.textContent=T('canceling_loading');
+      try{
+        const res = await cancelAssignmentSafe(b.dataset.cancel);
+        const msgs={not_found:T('cancel_not_found_msg'), forbidden:T('cancel_forbidden_msg'), already_cancelled:T('cancel_already_msg'),
+          started:T('cancel_denied_started_msg'), completed:T('cancel_denied_started_msg'), error:T('cancel_error_msg')};
+        let msg = res.ok ? T('cancel_success_msg') : (msgs[res.reason]||T('cancel_error_msg'));
+        if(!res.ok && res.detail) msg += ' — '+res.detail;
+        alert(msg);
+      } finally {
+        b.disabled=false; b.textContent=prev;
+        state.view='assign'; routeRender();
+      }
+    };
+  });
+
+  // Bulk cancel of the selected rows — same safe per-row check, just looped; one row failing never stops the rest.
+  const aBulkCancel = document.getElementById('aBulkCancel');
+  if (aBulkCancel){
+    let cancelInFlight=false;
+    aBulkCancel.onclick = async () => {
+      if (cancelInFlight) return;
+      const ids=[...document.querySelectorAll('.aChk:checked')].map(c=>c.value);
+      if (!ids.length){ alert(T('select_one_delete')); return; }
+      if (!confirm(T('cancel_selected_btn')+'؟')) return;
+      cancelInFlight=true;
+      const lbl=document.getElementById('aBulkCancelLabel'); const prev=lbl.textContent;
+      aBulkCancel.disabled=true; aBulkCancel.classList.add('loading'); lbl.textContent=T('canceling_loading');
+      try{
+        let ok=0, blocked=0, firstDetail='';
+        for (const id of ids){
+          const res = await cancelAssignmentSafe(id);
+          if (res.ok) ok++; else { blocked++; if(res.reason==='error' && res.detail && !firstDetail) firstDetail=res.detail; }
+        }
+        alert(T('cancel_success_msg')+` (${ok}/${ids.length})`+(blocked?` — ${blocked} ${lang==='ar'?'لم يتم إلغاؤها':'not cancelled'}`:'')+(firstDetail?' — '+firstDetail:''));
+      } finally {
+        cancelInFlight=false;
+        aBulkCancel.disabled=false; aBulkCancel.classList.remove('loading'); lbl.textContent=prev;
+        state.view='assign'; routeRender();
+      }
+    };
+  }
   attachSelectAll('aSelectAll', 'aChk');
 }
 
@@ -2688,7 +3039,7 @@ function alBuildTimeline(exam,logs,results,asgLive,creatorName){
   const asg=new Set();
   of('assignment.assign').forEach(r=>{ const e=r.newValue&&r.newValue.employeeId; if(e) asg.add(e); });
   of('assignment.bulk_assign').forEach(r=>((r.newValue&&r.newValue.employees)||[]).forEach(e=>asg.add(e.id)));
-  const assignedLogged=asg.size, assignedLive=distinct((asgLive||[]).map(a=>a.employeeId)).length;
+  const assignedLogged=asg.size, assignedLive=distinct((asgLive||[]).filter(a=>a.status!=='ملغي').map(a=>a.employeeId)).length;
   const submittedRes=(results||[]).filter(r=>r.endTime);
   const submittedEmps=distinct(submittedRes.map(r=>r.employeeId));
   const gradedRes=(results||[]).filter(r=>r.gradeStatus==='graded');
@@ -3493,7 +3844,7 @@ function attachEmpProfile(){
 async function empHomeView(){
   const s=state.session;
   const [assignments,results,exams]=await Promise.all([listAll('assignments'),listAll('results'),listAll('exams')]);
-  const mine=assignments.filter(a=>a.employeeId===s.id);
+  const mine=assignments.filter(a=>a.employeeId===s.id && a.status!=='ملغي');
   const assignedIds=new Set(mine.map(a=>a.examId));
   const now=Date.now();
   const assignedRows=mine.map(a=>{
@@ -3524,23 +3875,126 @@ function attachEmpHome(){
     const [exams,assignments]=await Promise.all([listAll('exams'),listAll('assignments')]);
     const ex=exams.find(x=>x.id===examId);
     if(!employeeCanAccessExam(ex,state.session,assignments)){ alert(T('unauthorized_exam')); state.view='emp-home'; routeRender(); return; }
+    // Mark this employee's active assignment(s) for this exam as started, in Firestore itself — this is the
+    // durable signal cancelAssignmentSafe checks, independent of whether operational activity logging is on.
+    const myActive=assignments.filter(a=>a.employeeId===state.session.id && a.examId===examId && asgIsActive(a.status));
+    for(const a of myActive){ await setDoc('assignments',a.id,{status:'قيد التنفيذ'},{reason:'بدء الموظف للاختبار'}); }
     state.examAttempt={examId, answers:{}, idx:0, startTime:Date.now()};
     logActivity({type:'exam.open',targetId:examId,targetName:ex.name,examIds:[examId],desc:['فتح الاختبار: '+ex.name,'Opened exam: '+ex.name]});
     state.view='take-exam'; location.hash='take-exam'; routeRender();
   });
 }
 
+// A question only needs human grading when it's a written/"short" question AND no manual grade has
+// been recorded for it yet. Objective types (mcq/tf/multi) are deterministic, so they're always "graded".
+function questionIsGraded(q,r){ return q.type!=='short' || !!(r.manualGrades && r.manualGrades[q.id]!==undefined); }
+function earnedPointsFor(q,val,r){
+  if(r.manualGrades && r.manualGrades[q.id]!==undefined) return Number(r.manualGrades[q.id])||0;
+  return autoPoints(q,val);
+}
+// Pure read-only helper (computes a display view only — never writes to Firebase, never creates a new result).
+// Reuses the exact same per-question data (r.answers, r.manualGrades) and scoring helpers the grading screen
+// already uses, so this is always in sync with the real result document instead of a parallel scoring system.
+function resultGradingInfo(exam,questions,r){
+  const qs=(exam.questionIds||[]).map(qid=>questions.find(x=>x.id===qid)).filter(Boolean);
+  const gradedQs=qs.filter(q=>questionIsGraded(q,r));
+  const pendingQs=qs.filter(q=>!questionIsGraded(q,r));
+  return {
+    qs, pendingCount:pendingQs.length, allGraded:pendingQs.length===0,
+    tempScore:gradedQs.reduce((a,q)=>a+earnedPointsFor(q,r.answers?r.answers[q.id]:undefined,r),0),
+    tempMax:gradedQs.reduce((a,q)=>a+(Number(q.points)||0),0)
+  };
+}
+function resultScoreCells(ex,questions,r){
+  if(!ex) return `<td>${r.score}</td><td>${r.percent}%</td><td><span class="badge ${r.passed?'ok':'bad'}">${r.passed?T('pass_lbl'):T('fail_lbl')}</span></td>`;
+  if(ex.showResult===false) return `<td colspan="3" style="color:var(--muted)">${T('result_unavailable_msg')}</td>`;
+  const info=resultGradingInfo(ex,questions,r);
+  if(!info.allGraded) return `<td>${info.tempScore} / ${info.tempMax}</td><td>—</td><td><span class="badge warn">${T('temp_score_lbl')}</span></td>`;
+  const gradedBadge = r.gradeStatus==='graded' ? ` <span class="badge ok">${(lang==='ar'?'صحّحه ':'Graded by ')+(r.gradedByName||(lang==='ar'?'القائد':'the leader'))}</span>` : '';
+  return `<td>${r.score}</td><td>${r.percent}%</td><td><span class="badge ${r.passed?'ok':'bad'}">${r.passed?T('pass_lbl'):T('fail_lbl')}</span>${gradedBadge}</td>`;
+}
 async function empResultsView(){
   const s=state.session;
-  const [results,exams]=await Promise.all([listAll('results'),listAll('exams')]);
-  const mine=results.filter(r=>r.employeeId===s.id);
-  return `<h1>نتائجي السابقة</h1><div class="card">
-  <table><tr><th>${T('col_exam')}</th><th>${T('head_points')}</th><th>${T('percent_lbl')}</th><th>${T('col_status')}</th><th>محاولة</th></tr>
-  ${mine.map(r=>{const ex=exams.find(x=>x.id===r.examId);
-    return `<tr><td>${ex?ex.name:'-'}</td><td>${r.score}</td><td>${r.percent}%</td>
-    <td><span class="badge ${r.passed?'ok':'bad'}">${r.passed?T('pass_lbl'):T('fail_lbl')}</span>${r.gradeStatus==='graded'?' <span class="badge ok">صحّحه '+(r.gradedByName||'القائد')+'</span>':''}</td><td>${r.attemptNum}</td></tr>${r.gradeFeedback?`<tr><td colspan="5" style="white-space:normal;color:var(--muted)">ملاحظات القائد: ${r.gradeFeedback}</td></tr>`:''}`;
-  }).join('') || '<tr><td colspan=5 style="color:var(--muted)">'+T('no_results_yet')+'</td></tr>'}
-  </table></div>`;
+  const [results,exams,questions]=await Promise.all([listAll('results'),listAll('exams'),listAll('questions')]);
+  const mine=results.filter(r=>r.employeeId===s.id).sort((a,b)=>(b.endTime||0)-(a.endTime||0));
+  return `<h1>${T('my_results')}</h1><div class="card">
+  <div class="table-wrap"><table><tr><th>${T('col_exam')}</th><th>${T('head_points')}</th><th>${T('percent_lbl')}</th><th>${T('col_status')}</th><th>${T('attempt_lbl')}</th><th></th></tr>
+  ${mine.map(r=>{
+    const ex=exams.find(x=>x.id===r.examId);
+    return `<tr>
+      <td>${ex?esc(ex.name):T('deleted_exam')}</td>
+      ${resultScoreCells(ex,questions,r)}
+      <td>${r.attemptNum}</td>
+      <td><button class="btn sec" data-review="${r.id}" style="padding:4px 10px;white-space:nowrap">${T('view_details_btn')}</button></td>
+    </tr>${r.gradeFeedback?`<tr><td colspan="6" style="white-space:normal;color:var(--muted)">${(lang==='ar'?'ملاحظات القائد: ':'Leader notes: ')+esc(r.gradeFeedback)}</td></tr>`:''}`;
+  }).join('') || '<tr><td colspan=6 style="color:var(--muted)">'+T('no_results_yet')+'</td></tr>'}
+  </table></div></div>`;
+}
+function attachEmpResults(){
+  document.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>{
+    empReviewId=b.dataset.review; state.view='emp-review'; location.hash='emp-review'; routeRender();
+  });
+}
+
+// ---------- EMPLOYEE: review a previous exam attempt (read-only) ----------
+let empReviewId=null;
+function qStatusInfo(q,val,r,graded){
+  const max=Number(q.points)||0;
+  const unanswered = q.type==='multi' ? !(Array.isArray(val)&&val.length) : (val===undefined||val===null||val==='');
+  if(unanswered) return {cls:'bad',label:T('q_status_unanswered'),earnedHtml:'0 / '+max};
+  if(!graded) return {cls:'warn',label:T('q_status_pending'),earnedHtml:'—'};
+  const earned=earnedPointsFor(q,val,r);
+  if(earned>=max && max>0) return {cls:'ok',label:T('q_status_correct'),earnedHtml:earned+' / '+max};
+  if(earned<=0) return {cls:'bad',label:T('q_status_wrong'),earnedHtml:earned+' / '+max};
+  return {cls:'warn',label:T('q_status_partial'),earnedHtml:earned+' / '+max};
+}
+async function empReviewView(){
+  const s=state.session;
+  const [results,exams,questions]=await Promise.all([listAll('results'),listAll('exams'),listAll('questions')]);
+  // Only ever look up a result that belongs to the signed-in employee — never another employee's attempt.
+  const r=results.find(x=>x.id===empReviewId && x.employeeId===s.id);
+  const backBtn=`<button class="btn sec" id="backToResults" style="margin-top:14px">${T('back_to_results')}</button>`;
+  if(!r) return `<h1>${T('review_exam_title')}</h1><div class="card"><p style="color:var(--muted)">${T('result_not_found')}</p>${backBtn}</div>`;
+  const ex=exams.find(x=>x.id===r.examId);
+  if(!ex) return `<h1>${T('review_exam_title')}</h1><div class="card"><p style="color:var(--muted)">${T('deleted_exam')}</p>${backBtn}</div>`;
+  if(ex.showResult===false) return `<h1>${esc(ex.name)}</h1><div class="card"><p style="color:var(--muted)">${T('result_unavailable_msg')}</p>${backBtn}</div>`;
+  const info=resultGradingInfo(ex,questions,r);
+  const scoreCard = !info.allGraded
+    ? `<div class="kc"><div><div class="l">${T('temp_score_lbl')}</div><div class="v">${info.tempScore} / ${info.tempMax}</div></div><span class="badge warn">${T('grading_pending_lbl')}</span></div>`
+    : `<div class="kc"><div><div class="l">${T('final_score_lbl')}</div><div class="v">${r.score} / ${examTotalPoints(ex,questions)} (${r.percent}%)</div></div><span class="badge ${r.passed?'ok':'bad'}">${r.passed?T('pass_lbl'):T('fail_lbl')}</span></div>`;
+  const qCards = info.qs.map((q,i)=>{
+    const val=r.answers?r.answers[q.id]:undefined;
+    const graded=questionIsGraded(q,r);
+    const st=qStatusInfo(q,val,r,graded);
+    const showCorrect = ex.showAnswers && graded; // hide the model answer for a written question that's still pending
+    return `<div class="card qreview-card ${st.cls}">
+      <div class="qreview-head">
+        <span class="qreview-num">${T('head_question')} ${i+1}</span>
+        <span class="badge ${st.cls}">${st.label}</span>
+      </div>
+      <div class="qreview-row" style="font-weight:600">${esc(q.text)}</div>
+      <div class="qreview-row"><b>${T('your_answer_lbl')}</b><span>${formatAnswerText(q,val)}</span></div>
+      ${showCorrect?`<div class="qreview-row"><b>${T('correct_answer_lbl')}</b><span style="color:var(--ok)">${formatCorrectText(q)}</span></div>`:''}
+      <div class="qreview-pts" style="margin-top:8px">${T('points_lbl')}: ${st.earnedHtml}</div>
+    </div>`;
+  }).join('');
+  return `<h1>${esc(ex.name)}</h1>
+  <div class="card">
+    <div class="row">
+      <div><label>${T('taken_on_lbl')}</label>${r.endTime?new Date(r.endTime).toLocaleString(lang==='ar'?'ar-EG':'en-US'):'-'}</div>
+      <div><label>${T('grading_status_lbl')}</label>${info.allGraded?('<span class="badge ok">'+T('grading_done_lbl')+'</span>'):('<span class="badge warn">'+T('grading_pending_lbl')+'</span>')}</div>
+      <div><label>${T('questions_count_lbl')}</label>${info.qs.length}</div>
+    </div>
+    <div class="qreview-summary">${scoreCard}</div>
+    ${!info.allGraded?`<p style="color:var(--muted);font-size:13px;margin-top:10px">${T('temp_score_note')}</p>`:''}
+    ${r.gradeFeedback?`<p style="color:var(--muted);font-size:13px;margin-top:6px">${(lang==='ar'?'ملاحظات القائد: ':'Leader notes: ')+esc(r.gradeFeedback)}</p>`:''}
+  </div>
+  <div class="qreview-grid">${qCards}</div>
+  ${backBtn}`;
+}
+function attachEmpReview(){
+  const b=document.getElementById('backToResults');
+  if(b) b.onclick=()=>{ empReviewId=null; state.view='emp-results'; location.hash='emp-results'; routeRender(); };
 }
 
 // ---------- EMPLOYEE: take exam ----------
@@ -3681,10 +4135,10 @@ async function finishExam(){
   // Only touches the assignment record itself — the exam, the employee, and the result just saved above
   // are completely untouched here.
   if(assignments===null) assignments=await listAll('assignments');
-  const myAssignments=assignments.filter(a=>a.employeeId===state.session.id && a.examId===exam.id);
+  const myAssignments=assignments.filter(a=>a.employeeId===state.session.id && a.examId===exam.id && (asgIsActive(a.status)||asgIsStarted(a.status)));
   for(const a of myAssignments){ await setDoc('assignments',a.id,{status:'مكتمل'},{reason:'تسليم الموظف للاختبار'}); }
   state.examAttempt=null;
-  alert(exam.showResult? `انتهى الاختبار. النتيجة: ${percent}% - ${passed?T('pass_lbl'):T('fail_lbl')}` : 'تم تسليم الاختبار بنجاح.');
+  alert(exam.showResult!==false ? T('submit_success_review') : T('submit_success_plain'));
   state.view='emp-home'; location.hash='emp-home'; routeRender();
 }
 
