@@ -351,8 +351,21 @@ const DICT={
     delete_leader_admin_only:'حذف القائد من صلاحيات المدير فقط.', delete_leader_confirm:'حذف قائد الفريق؟ لن يتم حذف الموظفين، فقط ارتباطهم بهذا القائد.',
     enter_new_code:'أدخل كود الدخول الجديد للقائد:', saving:'جارٍ الحفظ...',
     assign_title:'إسناد الاختبارات', choose_exam:'اختر اختبارًا', select_emps_assign:'حدد الموظفين المسند إليهم الاختبار:', select_all_shown:'تحديد كل المعروضين',
+    full_export_title:'تصدير بيانات النظام', full_export_desc:'تصدير شامل لبيانات الموظفين ومحاولات الامتحانات والإجابات والإحصائيات، بصيغة Excel، حسب الفلاتر المختارة أدناه.',
+    full_export_dept_label:'الأقسام (اتركه فارغًا لتضمين الجميع)', full_export_team_label:'قادة الفرق (اتركه فارغًا لتضمين الجميع)',
+    full_export_emp_label:'الموظفون (اتركه فارغًا لتضمين الجميع)', full_export_from:'من تاريخ', full_export_to:'إلى تاريخ',
+    apply_filters_btn:'تطبيق الفلاتر', export_excel_btn:'تصدير Excel', exporting_loading:'جاري تجهيز التقرير...',
+    export_success_msg:'تم تصدير التقرير بنجاح.', export_error_msg:'حدث خطأ أثناء تجهيز التقرير.',
+    export_no_data_msg:'لا توجد بيانات مطابقة لهذه الفلاتر.', export_preview_title:'معاينة قبل التصدير',
+    export_preview_emps:'الموظفون المطابقون', export_preview_exams:'الامتحانات المختلفة', export_preview_attempts:'المحاولات',
+    export_preview_answers:'الإجابات', unauthorized_export:'هذه الميزة متاحة لمالك النظام فقط.',
     deselect_all_shown:'إلغاء تحديد الكل', team_leaders_label:'قادة الفرق (يمكن اختيار أكثر من قائد)',
     no_leaders_available:'لا يوجد قادة فرق متاحون.', search_emp_name_id:'ابحث بالاسم أو الرقم الوظيفي...',
+    col_leader:'قائد الفريق', assign_excluded_reason:'لدى الموظف إسناد نشط لنفس الامتحان بالفعل',
+    assign_excluded_table_title:'الموظفون المستبعدون', assign_success_table_title:'الإسنادات الناجحة',
+    assign_errors_table_title:'أخطاء فنية', assign_status_success:'تم الإسناد',
+    back_to_assignments_list:'العودة إلى الإسنادات الحالية', assign_report_excluded_summary:'مستبعدون (إسناد نشط)',
+    assign_report_other_failed:'فشل لأسباب أخرى',
     assign_btn:'إسناد الاختبار', assign_need_exam:'اختر اختبارًا', assign_need_emp:'يرجى تحديد موظف واحد على الأقل لإسناد الاختبار إليه.',
     assign_ok:'تم إسناد الاختبار بنجاح', deadline:'الموعد النهائي', close:'إغلاق',
     assigning_loading:'جاري الإسناد...', assign_duplicate_msg:'هذا الامتحان مسند بالفعل لهذا الموظف',
@@ -572,8 +585,21 @@ const DICT={
     delete_leader_admin_only:'Only admin can delete a leader.', delete_leader_confirm:'Delete team leader? Employees will not be deleted, only unlinked.',
     enter_new_code:'Enter new login code for the leader:', saving:'Saving...',
     assign_title:'Assign Exams', choose_exam:'Choose exam', select_emps_assign:'Select employees to assign:', select_all_shown:'Select all shown',
+    full_export_title:'Export system data', full_export_desc:'A full export of employee data, exam attempts, answers and statistics to Excel, according to the filters below.',
+    full_export_dept_label:'Departments (leave empty to include all)', full_export_team_label:'Team leaders (leave empty to include all)',
+    full_export_emp_label:'Employees (leave empty to include all)', full_export_from:'From date', full_export_to:'To date',
+    apply_filters_btn:'Apply filters', export_excel_btn:'Export Excel', exporting_loading:'Preparing the report...',
+    export_success_msg:'The report was exported successfully.', export_error_msg:'An error occurred while preparing the report.',
+    export_no_data_msg:'No data matches these filters.', export_preview_title:'Preview before export',
+    export_preview_emps:'Matching employees', export_preview_exams:'Distinct exams', export_preview_attempts:'Attempts',
+    export_preview_answers:'Answers', unauthorized_export:'This feature is available to the system owner only.',
     deselect_all_shown:'Deselect all', team_leaders_label:'Team leaders (you can pick more than one)',
     no_leaders_available:'No team leaders available.', search_emp_name_id:'Search by name or employee ID...',
+    col_leader:'Team leader', assign_excluded_reason:'The employee already has an active assignment for this exam',
+    assign_excluded_table_title:'Excluded employees', assign_success_table_title:'Successful assignments',
+    assign_errors_table_title:'Technical errors', assign_status_success:'Assigned',
+    back_to_assignments_list:'Back to current assignments', assign_report_excluded_summary:'Excluded (active assignment)',
+    assign_report_other_failed:'Failed for other reasons',
     assign_btn:'Assign exam', assign_need_exam:'Choose an exam', assign_need_emp:'Select at least one employee.',
     assign_ok:'Exam assigned successfully', deadline:'Deadline', close:'Close',
     assigning_loading:'Assigning...', assign_duplicate_msg:'This exam is already assigned to this employee',
@@ -1456,7 +1482,7 @@ async function routeRender(){
   else if(v==='grading'){ main.innerHTML=await gradingView(); attachGrading(); }
   else if(v==='review-results'){ main.innerHTML=await reviewResultsView(); attachReviewResults(); }
   else if(v==='activity-log'){ if(state.session.role==='employee'){ main.innerHTML='<p style="color:var(--muted)">'+T('unauthorized')+'</p>'; } else { main.innerHTML=await activityLogView(); attachActivityLog(); } }
-  else if(v==='settings'){ if(state.session.role!=='admin'){ alDenied('settings'); main.innerHTML='<p style="color:var(--muted)">'+T('unauthorized')+'</p>'; } else { main.innerHTML=settingsView(); attachSettings(); } }
+  else if(v==='settings'){ if(state.session.role!=='admin'){ alDenied('settings'); main.innerHTML='<p style="color:var(--muted)">'+T('unauthorized')+'</p>'; } else { main.innerHTML=await settingsView(); attachSettings(); } }
   else if(v==='messages'){ main.innerHTML=await messagesView(); attachMessages(); }
   else if(v==='emp-messages'){ main.innerHTML=await empMessagesView(); attachEmpMessages(); }
   else if(v==='suggestions'){ main.innerHTML=await suggestionsView(); attachSuggestionsAdmin(); }
@@ -2312,9 +2338,9 @@ async function createAssignmentPlain(examId,employeeId,deadline){
   return {blocked:false,id:ref.id,isReassignment:hadPrevious};
 }
 async function createAssignmentSafe(examId,employeeId,deadline){
-  const col=db.collection('assignments');
   let txErr=null;
   try{
+    const col=db.collection('assignments');
     let outcome;
     try{
       outcome=await db.runTransaction(async tx=>{
@@ -2371,9 +2397,9 @@ async function cancelAssignmentPlain(assignmentId){
 }
 async function cancelAssignmentSafe(assignmentId){
   const s=state.session;
-  const aRef=db.collection('assignments').doc(assignmentId);
   let examId=null, employeeId=null, txErr=null;
   try{
+    const aRef=db.collection('assignments').doc(assignmentId);
     let outcome;
     try{
       outcome=await db.runTransaction(async tx=>{
@@ -2422,12 +2448,18 @@ function assignFailReasonLabel(reason,detail){
   const base=(map[reason]||[lang==='ar'?'سبب غير معروف':'Unknown reason'])[0];
   return detail ? base+' — '+detail : base;
 }
+// Each entry in r.success / r.duplicate / r.failed is the real employee record (name, empId, dept, teamLeaderId)
+// enriched at the time it was pushed with leaderName and examName — nothing here is a placeholder or a
+// fixed number; every count and every row comes straight from what createAssignmentSafe actually returned.
 function assignReportHtml(r){
-  const row=(e,badgeCls,label)=>`<tr><td>${esc(e.name)}</td><td><span class="badge ${badgeCls}">${esc(label)}</span></td></tr>`;
-  const rows=[
-    ...r.duplicate.map(e=>row(e,'warn',T('assign_duplicate_msg'))),
-    ...r.failed.map(e=>row(e,'bad',assignFailReasonLabel(e.reason,e.detail)))
-  ].join('');
+  const empRow=(e,extraCell)=>`<tr><td>${esc(e.name)}</td><td>${e.empId?esc(e.empId):'—'}</td><td>${e.leaderName?esc(e.leaderName):'—'}</td><td>${esc(e.examName||'')}</td>${extraCell}</tr>`;
+  const successRows = r.success.map(e=>empRow(e,`<td><span class="badge ok">${T('assign_status_success')}</span></td>`)).join('');
+  const excludedRows = r.duplicate.map(e=>empRow(e,`<td><span class="badge warn">${T('assign_excluded_reason')}</span></td>`)).join('');
+  const errorRows = r.failed.map(e=>empRow(e,`<td><span class="badge bad">${esc(assignFailReasonLabel(e.reason,e.detail))}</span></td>`)).join('');
+  const table=(title,colHeader,rows)=>rows?`<div style="margin-top:16px">
+      <h4 style="margin:0 0 8px">${title}</h4>
+      <div class="table-wrap"><table><tr><th>${T('col_employee')}</th><th>${T('emp_id')}</th><th>${T('col_leader')}</th><th>${T('col_exam')}</th><th>${colHeader}</th></tr>${rows}</table></div>
+    </div>`:'';
   return `<div class="card" style="border-inline-start:4px solid ${r.failed.length||r.duplicate.length?'var(--warn)':'var(--ok)'}">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <h3 style="margin:0">${T('assign_report_title')}</h3>
@@ -2436,10 +2468,13 @@ function assignReportHtml(r){
     <div class="qreview-summary">
       <div class="kc"><div><div class="l">${T('assign_report_total')}</div><div class="v">${r.total}</div></div></div>
       <div class="kc"><div><div class="l">${T('assign_report_success')}</div><div class="v" style="color:var(--ok)">${r.success.length}</div></div></div>
-      <div class="kc"><div><div class="l">${T('assign_report_duplicate')}</div><div class="v" style="color:var(--warn)">${r.duplicate.length}</div></div></div>
-      <div class="kc"><div><div class="l">${T('assign_report_failed')}</div><div class="v" style="color:var(--bad)">${r.failed.length}</div></div></div>
+      <div class="kc"><div><div class="l">${T('assign_report_excluded_summary')}</div><div class="v" style="color:var(--warn)">${r.duplicate.length}</div></div></div>
+      <div class="kc"><div><div class="l">${T('assign_report_other_failed')}</div><div class="v" style="color:var(--bad)">${r.failed.length}</div></div></div>
     </div>
-    ${rows?`<div class="table-wrap" style="margin-top:12px"><table><tr><th>${T('col_employee')}</th><th>${T('col_status')}</th></tr>${rows}</table></div>`:''}
+    ${table(T('assign_success_table_title'), T('col_status'), successRows)}
+    ${table(T('assign_excluded_table_title'), T('col_status'), excludedRows)}
+    ${table(T('assign_errors_table_title'), T('col_status'), errorRows)}
+    <button class="btn sec" id="backToAssignmentsList" style="margin-top:14px">${T('back_to_assignments_list')}</button>
   </div>`;
 }
 async function assignView(){
@@ -2493,7 +2528,7 @@ async function assignView(){
     <button class="btn" id="doAssign" style="margin-top:12px"><span class="btnSpin"></span><span id="doAssignLabel">إسناد الاختبار للمحددين</span></button>
   </div>
 
-  <div class="card"><h3>الإسنادات الحالية</h3>
+  <div class="card" id="currentAssignmentsSection"><h3>الإسنادات الحالية</h3>
   <button class="btn danger" id="aBulkCancel" style="margin-bottom:8px"><span class="btnSpin"></span><span id="aBulkCancelLabel">${T('cancel_selected_btn')}</span></button>
   <div class="table-wrap"><table><tr><th><input type="checkbox" id="aSelectAll"></th><th>${T('col_exam')}</th><th>${T('col_employee')}</th><th>${T('col_dept')}</th><th>${T('col_team')}</th><th>الموعد النهائي</th><th>${T('col_status')}</th><th></th></tr>
   ${assignments.map(a=>{
@@ -2619,6 +2654,14 @@ function attachAssign(){
   const dismissReportBtn = document.getElementById('dismissAssignReport');
   if (dismissReportBtn) dismissReportBtn.onclick = () => { lastAssignReport=null; routeRender(); };
 
+  const backToListBtn = document.getElementById('backToAssignmentsList');
+  if (backToListBtn) backToListBtn.onclick = async () => {
+    lastAssignReport=null;
+    state.view='assign';
+    await routeRender();
+    document.getElementById('currentAssignmentsSection')?.scrollIntoView({behavior:'smooth', block:'start'});
+  };
+
   // Guard flag in addition to disabling the button: belt-and-braces against a second click slipping through
   // (e.g. a very fast double-click before the disabled state has visibly taken effect).
   let assignInFlight = false;
@@ -2637,11 +2680,14 @@ function attachAssign(){
     try{
       const bulk = selectedEmpIds.length > 1;
       const empsAll = await listAll('employees');
+      const examName = document.getElementById('aExam').selectedOptions[0]?.textContent || '';
       // Each employee is handled independently (its own Firestore transaction): one failing or being a
       // duplicate never stops or rolls back the others, and nothing already assigned is ever re-created.
       const report = {total:selectedEmpIds.length, success:[], duplicate:[], failed:[]};
       for (const id of selectedEmpIds) {
-        const empObj = empsAll.find(e=>e.id===id) || {id,name:id};
+        const rawEmp = empsAll.find(e=>e.id===id) || {id,name:id};
+        const ld = allLeaders.find(l=>l.id===rawEmp.teamLeaderId);
+        const empObj = {...rawEmp, leaderName: ld?ld.name:'', examName};
         const res = await createAssignmentSafe(examId, id, deadline);
         if (res.ok){
           report.success.push(empObj);
@@ -3524,7 +3570,6 @@ async function resultsView(){
   const results=filterResultsForLeader(results0,emps,exams);
   return `<h1>${T('results_title')}</h1>
   <div class="card">
-  <button class="btn sec" id="exportCsv">تصدير CSV</button>
   <button class="btn danger" id="resBulkDelete">${T('bulk_delete')}</button>
   <div style="margin-top:10px">${resultsTable(results.reverse(),emps,exams,true)}</div>
   </div>`;
@@ -3533,21 +3578,220 @@ function attachResults(){
   const b=document.getElementById('resBulkDelete'); if(b) b.onclick=()=>bulkDeleteSelected('results','resChk');
   attachSelectAll('resSelectAll','resChk');
 }
-document.addEventListener('click',async (e)=>{
-  if(e.target.id==='exportCsv'){ alLogExport('results.csv');
-    const [results0,emps,exams]=await Promise.all([listAll('results'),listAll('employees'),listAll('exams')]);
-    const results=filterResultsForLeader(results0,emps,exams);
-    let csv='Employee,Exam,Score,Percent,Status\n';
-    results.forEach(r=>{ const em=emps.find(x=>x.id===r.employeeId),ex=exams.find(x=>x.id===r.examId);
-      csv+=`${em?em.name:''},${ex?ex.name:''},${r.score},${r.percent}%,${r.passed?'Pass':'Fail'}\n`; });
-    const blob=new Blob([csv],{type:'text/csv'});
-    const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='results.csv'; a.click(); URL.revokeObjectURL(url);
-  }
-});
 
 // ---------- ADMIN: settings ----------
-function settingsView(){
+// Plain-text version of formatAnswerText for Excel cells (formatAnswerText only returns HTML for the
+// unanswered case; every other branch is already plain text, so this just swaps that one case).
+function exportAnswerText(q,val){
+  if(val===undefined||val===null||val==='') return 'لم يُجب';
+  return formatAnswerText(q,val);
+}
+// Single source of truth for "which employees / attempts / answers match the current filters" — used by
+// BOTH the Apply-filters preview and the real Excel export, so the two can never show different numbers.
+// Every number here comes from a fresh read of Firebase at call time; nothing is cached from the screen.
+async function buildExportDataset(filters){
+  const [allEmps,allLeaders,allExams,allQuestions,allResults,allAssignments] = await Promise.all([
+    listAll('employees'),listAll('teamLeaders'),listAll('exams'),listAll('questions'),listAll('results'),listAll('assignments')
+  ]);
+  let employees = allEmps;
+  if(filters.depts && filters.depts.length) employees = employees.filter(e=>filters.depts.includes(e.dept));
+  if(filters.teams && filters.teams.length) employees = employees.filter(e=>filters.teams.includes(e.teamLeaderId));
+  if(filters.empIds && filters.empIds.length) employees = employees.filter(e=>filters.empIds.includes(e.id));
+
+  const empIdSet = new Set(employees.map(e=>e.id));
+  const fromTs = filters.dateFrom ? new Date(filters.dateFrom+'T00:00:00').getTime() : null;
+  const toTs = filters.dateTo ? new Date(filters.dateTo+'T23:59:59.999').getTime() : null;
+  let results = allResults.filter(r=>empIdSet.has(r.employeeId));
+  if(fromTs!=null || toTs!=null){
+    results = results.filter(r=>{
+      const t = r.endTime || r.startTime; // "تاريخ أداء أو تسليم الامتحان"
+      if(!t) return false;
+      if(fromTs!=null && t<fromTs) return false;
+      if(toTs!=null && t>toTs) return false;
+      return true;
+    });
+  }
+
+  const distinctExamCount = new Set(results.map(r=>r.examId)).size;
+  let answerRowCount = 0;
+  results.forEach(r=>{
+    const exam = allExams.find(x=>x.id===r.examId);
+    answerRowCount += exam ? (exam.questionIds||[]).length : Object.keys(r.answers||{}).length;
+  });
+
+  return { employees, results, exams:allExams, questions:allQuestions, leaders:allLeaders, assignments:allAssignments, distinctExamCount, answerRowCount };
+}
+
+async function buildAndDownloadExportWorkbook(ds, filters){
+  if(!window.XLSX) await new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
+  const {employees,results,exams,questions,leaders,assignments} = ds;
+  const leaderName = id => { const l=leaders.find(x=>x.id===id); return l?l.name:''; };
+  const examOf = id => exams.find(x=>x.id===id);
+  const questionsOf = exam => (exam&&exam.questionIds||[]).map(qid=>questions.find(q=>q.id===qid)).filter(Boolean);
+
+  // Applies auto column width, a frozen header row and an autofilter to one sheet — best-effort: these three
+  // are structural (not cell-styling) features, so they're expected to work with the SheetJS build already
+  // used elsewhere in this project, but please verify after opening the file since they weren't used here before.
+  const finishSheet = (ws, headers, rowCount) => {
+    ws['!cols'] = headers.map((h,ci)=>{
+      let w = String(h).length;
+      return {wch: Math.min(42, Math.max(10, w+2))};
+    });
+    if(rowCount>0) ws['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0,c:0},e:{r:0,c:headers.length-1}})};
+    ws['!views'] = [{state:'frozen', ySplit:1}];
+    return ws;
+  };
+
+  // ---- Sheet 1: Employees (every employee matching the filters, exam or no exam) ----
+  const s1Head = ['الاسم','الرقم الوظيفي','البريد الإلكتروني','القسم','الفريق','قائد الفريق','المنصب','حالة الموظف'];
+  const s1Rows = employees.map(e=>[e.name||'', e.empId||'', e.email||'', e.dept||'', e.team||'', leaderName(e.teamLeaderId), e.position||'', e.status||'نشط']);
+  const ws1 = finishSheet(XLSX.utils.aoa_to_sheet([s1Head,...s1Rows]), s1Head, s1Rows.length);
+
+  // ---- Sheet 2: one row per exam attempt ----
+  const s2Head = ['اسم الموظف','الرقم الوظيفي','معرف الموظف','اسم الامتحان','معرف الامتحان','معرف المحاولة','تاريخ الأداء/التسليم',
+    'حالة المحاولة','الدرجة المكتسبة','الدرجة النهائية (من)','نسبة النجاح %','حالة التصحيح','عدد الأسئلة','عدد الإجابات الصحيحة','عدد الإجابات الخاطئة'];
+  const s2Rows = results.map(r=>{
+    const e = employees.find(x=>x.id===r.employeeId);
+    const exam = examOf(r.examId);
+    const qs = questionsOf(exam);
+    const total = exam ? examTotalPoints(exam,qs) : '';
+    let allGraded=true, correctCount=0, wrongCount=0, tempScore=0;
+    qs.forEach(q=>{
+      const val = r.answers?r.answers[q.id]:undefined;
+      const graded = questionIsGraded(q,r);
+      if(!graded){ allGraded=false; return; }
+      const max=Number(q.points)||0, earned=earnedPointsFor(q,val,r);
+      tempScore += earned;
+      const unanswered = q.type==='multi' ? !(Array.isArray(val)&&val.length) : (val===undefined||val===null||val==='');
+      if(!unanswered && earned>=max && max>0) correctCount++; else wrongCount++;
+    });
+    const attemptStatus = allGraded ? (r.passed?'ناجح':'راسب') : 'بانتظار التصحيح النهائي';
+    const gradingStatus = allGraded ? 'مكتمل' : 'بانتظار التصحيح';
+    const earnedScore = allGraded ? r.score : tempScore;
+    const percent = allGraded ? r.percent : '';
+    return [e?e.name:'', e?e.empId||'':'', r.employeeId, exam?exam.name:'(امتحان محذوف)', r.examId, r.id,
+      new Date(r.endTime||r.startTime||0), attemptStatus, earnedScore, total, percent, gradingStatus, qs.length, correctCount, wrongCount];
+  });
+  const ws2 = finishSheet(XLSX.utils.aoa_to_sheet([s2Head,...s2Rows]), s2Head, s2Rows.length);
+
+  // ---- Sheet 3: one row per question per attempt ----
+  const s3Head = ['اسم الموظف','الرقم الوظيفي','اسم الامتحان','معرف الامتحان','معرف المحاولة','تاريخ الأداء','نص السؤال','نوع السؤال',
+    'إجابة الموظف','الإجابة الصحيحة','حالة الإجابة','الدرجة المكتسبة','الدرجة الكاملة للسؤال','حالة التصحيح'];
+  const typeLabel = {mcq:'اختيار واحد',tf:'صح/خطأ',multi:'اختيار متعدد',short:'إجابة كتابية'};
+  const s3Rows = [];
+  results.forEach(r=>{
+    const e = employees.find(x=>x.id===r.employeeId);
+    const exam = examOf(r.examId);
+    const qs = questionsOf(exam);
+    qs.forEach(q=>{
+      const val = r.answers?r.answers[q.id]:undefined;
+      const graded = questionIsGraded(q,r);
+      const st = qStatusInfo(q,val,r,graded);
+      const max = Number(q.points)||0;
+      const earned = graded ? earnedPointsFor(q,val,r) : '';
+      s3Rows.push([
+        e?e.name:'', e?e.empId||'':'', exam?exam.name:'(امتحان محذوف)', r.examId, r.id, new Date(r.endTime||r.startTime||0),
+        q.text||'', typeLabel[q.type]||q.type, exportAnswerText(q,val),
+        (q.type==='short' && !graded) ? '' : formatCorrectText(q), // never show a model answer for a still-pending written question
+        st.label, earned, max, graded?'مكتمل':'بانتظار التصحيح'
+      ]);
+    });
+  });
+  const ws3 = finishSheet(XLSX.utils.aoa_to_sheet([s3Head,...s3Rows]), s3Head, s3Rows.length);
+
+  // ---- Sheet 4: per-employee statistics (every filtered employee, even with zero attempts) ----
+  const s4Head = ['اسم الموظف','الرقم الوظيفي','القسم','قائد الفريق','عدد الامتحانات المختلفة (ضمن الفترة)','إجمالي عدد المحاولات',
+    'عدد المحاولات المكتملة','عدد المحاولات بانتظار التصحيح','عدد الامتحانات المسندة ولم تُؤدَّ خلال الفترة','مجموع الدرجات المصححة','متوسط الدرجات المصححة','متوسط نسبة النجاح % (للمصححة)'];
+  const s4Rows = employees.map(e=>{
+    const empResults = results.filter(r=>r.employeeId===e.id);
+    const distinctExams = new Set(empResults.map(r=>r.examId)).size;
+    const graded = empResults.filter(r=>{
+      const exam=examOf(r.examId); if(!exam) return true; // no exam data to check against -> trust the stored result as final
+      return questionsOf(exam).every(q=>questionIsGraded(q,r));
+    });
+    const pending = empResults.length - graded.length;
+    const assignedExamIds = new Set(assignments.filter(a=>a.employeeId===e.id).map(a=>a.examId));
+    const takenExamIds = new Set(empResults.map(r=>r.examId));
+    const notTaken = [...assignedExamIds].filter(id=>!takenExamIds.has(id)).length;
+    const sumScore = graded.reduce((a,r)=>a+(Number(r.score)||0),0);
+    const avgScore = graded.length ? Math.round(sumScore/graded.length*10)/10 : '';
+    const avgPassRate = graded.length ? Math.round(graded.filter(r=>r.passed).length/graded.length*100) : '';
+    return [e.name||'', e.empId||'', e.dept||'', leaderName(e.teamLeaderId), distinctExams, empResults.length, graded.length, pending, notTaken, sumScore, avgScore, avgPassRate];
+  });
+  const ws4 = finishSheet(XLSX.utils.aoa_to_sheet([s4Head,...s4Rows]), s4Head, s4Rows.length);
+
+  // ---- Sheet 5: report info ----
+  const deptLabel = filters.depts && filters.depts.length ? filters.depts.join('، ') : 'كل الأقسام';
+  const teamLabel = filters.teams && filters.teams.length ? filters.teams.map(leaderName).join('، ') : 'كل الفرق';
+  const empLabel = filters.empIds && filters.empIds.length ? (filters.empIds.length+' موظف محدَّد يدويًا') : 'كل الموظفين المطابقين للفلاتر الأخرى';
+  const s5Rows = [
+    ['تاريخ ووقت استخراج التقرير', new Date()],
+    ['تاريخ البداية', filters.dateFrom || 'غير محدد (كل التواريخ)'],
+    ['تاريخ النهاية', filters.dateTo || 'غير محدد (كل التواريخ)'],
+    ['الأقسام المحددة', deptLabel],
+    ['الفرق (قادة الفرق) المحددة', teamLabel],
+    ['الموظفون المحددون', empLabel],
+    ['إجمالي عدد الموظفين المصدَّرين', employees.length],
+    ['إجمالي عدد الامتحانات المختلفة', ds.distinctExamCount],
+    ['إجمالي عدد المحاولات', results.length],
+    ['إجمالي عدد الإجابات المصدَّرة', ds.answerRowCount]
+  ];
+  const ws5 = finishSheet(XLSX.utils.aoa_to_sheet([['البيان','القيمة'],...s5Rows]), ['البيان','القيمة'], s5Rows.length);
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws1, 'بيانات الموظفين');
+  XLSX.utils.book_append_sheet(wb, ws2, 'ملخص نتائج الامتحانات');
+  XLSX.utils.book_append_sheet(wb, ws3, 'تفاصيل الإجابات');
+  XLSX.utils.book_append_sheet(wb, ws4, 'الإحصائيات');
+  XLSX.utils.book_append_sheet(wb, ws5, 'معلومات التقرير');
+  XLSX.writeFile(wb, 'تقرير-شامل-'+new Date().toISOString().slice(0,10)+'.xlsx', {cellDates:true});
+}
+
+async function settingsView(){
+  // This whole section is only ever reached when state.session.role==='admin' (routeRender's guard for the
+  // 'settings' view already enforces that at the execution-logic level, not just by hiding a nav link).
+  const [emps,leaders] = await Promise.all([listAll('employees'),listAll('teamLeaders')]);
+  const depts=[...new Set(emps.map(e=>e.dept).filter(Boolean))];
   return `<h1>${T('settings_title')}</h1>
+  <div class="card">
+    <h3>${T('full_export_title')}</h3>
+    <p style="color:var(--muted);font-size:13px">${T('full_export_desc')}</p>
+    <div class="row">
+      <div>
+        <label>${T('full_export_dept_label')}</label>
+        <div id="xDeptList" style="max-height:120px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px">
+          ${depts.map(d=>`<div class="qopt"><input type="checkbox" class="xDeptChk" value="${esc(d)}"><span>${esc(d)}</span></div>`).join('') || '<p style="color:var(--muted);margin:0;font-size:12px">'+T('no_dept')+'</p>'}
+        </div>
+      </div>
+      <div>
+        <label>${T('full_export_team_label')}</label>
+        <div id="xTeamList" style="max-height:120px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px">
+          ${leaders.map(l=>`<div class="qopt"><input type="checkbox" class="xTeamChk" value="${l.id}"><span>${esc(l.name)}</span></div>`).join('') || '<p style="color:var(--muted);margin:0;font-size:12px">'+T('no_leaders_available')+'</p>'}
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div><label>${T('full_export_from')}</label><input id="xDateFrom" type="date" style="width:100%"></div>
+      <div><label>${T('full_export_to')}</label><input id="xDateTo" type="date" style="width:100%"></div>
+    </div>
+    <div style="margin-top:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px">
+        <label style="margin:0;font-weight:600">${T('full_export_emp_label')}</label>
+        <div style="display:flex;gap:10px">
+          <button type="button" id="xSelectAllEmps" style="background:none;border:none;color:var(--brand);cursor:pointer;font-size:12px;padding:0">${T('select_all_shown')}</button>
+          <button type="button" id="xDeselectAllEmps" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0">${T('deselect_all_shown')}</button>
+        </div>
+      </div>
+      <input id="xEmpSearch" placeholder="${T('search_emp_name_id')}" style="width:100%;margin-bottom:8px">
+      <div id="xEmpList" style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px"></div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn sec" id="xApplyFilters">${T('apply_filters_btn')}</button>
+      <button class="btn" id="xExportBtn"><span class="btnSpin"></span><span id="xExportLabel">${T('export_excel_btn')}</span></button>
+    </div>
+    <div id="xPreviewBox" style="margin-top:10px"></div>
+    <p id="xExportMsg" style="font-size:13px;margin-top:8px"></p>
+  </div>
   <div class="card">
     <h3>${T('change_admin_pass')}</h3>
     <label>${T('current_pass')}</label>
@@ -3593,6 +3837,97 @@ function attachSettings(){
     for(const col of wipeCols){ for(const d of wipeDocs[col]) await delDoc(col,d.id,{silent:true}); }
     btn.disabled=false; btn.textContent='حذف كل البيانات (عدا بنك الأسئلة وبيانات الموظفين)';
     wmsg.style.color='var(--ok)'; wmsg.textContent='تم حذف كل البيانات بنجاح، وبقي بنك الأسئلة وبيانات الموظفين كما هي.';
+  };
+
+  // ---- Export center: same persistent-selection + search pattern as the assignment employee picker ----
+  let allEmpsX=[], allLeadersX=[];
+  const xSelectedDepts=new Set(), xSelectedTeams=new Set(), xSelectedEmps=new Set();
+
+  const xScopedEmps = () => {
+    let list = allEmpsX;
+    if(xSelectedDepts.size) list = list.filter(e=>xSelectedDepts.has(e.dept));
+    if(xSelectedTeams.size) list = list.filter(e=>xSelectedTeams.has(e.teamLeaderId));
+    const seen=new Set(), out=[];
+    for(const e of list){ if(!seen.has(e.id)){ seen.add(e.id); out.push(e); } }
+    return out;
+  };
+  const xRenderEmps = () => {
+    const box=document.getElementById('xEmpList'); if(!box) return;
+    const searchVal=(document.getElementById('xEmpSearch')?.value||'').trim().toLowerCase();
+    const scoped=xScopedEmps();
+    const scopedIds=new Set(scoped.map(e=>e.id));
+    [...xSelectedEmps].forEach(id=>{ if(!scopedIds.has(id)) xSelectedEmps.delete(id); });
+    const shown = searchVal ? scoped.filter(e=>(e.name||'').toLowerCase().includes(searchVal) || String(e.empId||'').toLowerCase().includes(searchVal)) : scoped;
+    if(!shown.length){ box.innerHTML='<p style="color:var(--muted);margin:0;font-size:13px">لا يوجد موظفون يطابقون خيارات البحث الحالية.</p>'; return; }
+    box.innerHTML = shown.map(e=>{
+      const ld=allLeadersX.find(l=>l.id===e.teamLeaderId);
+      const checked = xSelectedEmps.has(e.id)?'checked':'';
+      return `<div class="qopt"><input type="checkbox" class="xEmpChk" value="${e.id}" ${checked}><span>${esc(e.name)}${e.empId?' <small style="color:var(--muted)">#'+esc(e.empId)+'</small>':''} <small style="color:var(--muted)">(${esc(e.dept||T('no_dept'))}${ld?' - '+T('team_leader_label')+': '+esc(ld.name):''})</small></span></div>`;
+    }).join('');
+    box.querySelectorAll('.xEmpChk').forEach(chk=>{
+      chk.onchange=()=>{ if(chk.checked) xSelectedEmps.add(chk.value); else xSelectedEmps.delete(chk.value); };
+    });
+  };
+  Promise.all([listAll('employees'),listAll('teamLeaders')]).then(([e,l])=>{ allEmpsX=e; allLeadersX=l; xRenderEmps(); });
+
+  document.querySelectorAll('.xDeptChk').forEach(chk=>{
+    chk.onchange=()=>{ if(chk.checked) xSelectedDepts.add(chk.value); else xSelectedDepts.delete(chk.value); xRenderEmps(); };
+  });
+  document.querySelectorAll('.xTeamChk').forEach(chk=>{
+    chk.onchange=()=>{ if(chk.checked) xSelectedTeams.add(chk.value); else xSelectedTeams.delete(chk.value); xRenderEmps(); };
+  });
+  const xSearchInput=document.getElementById('xEmpSearch');
+  if(xSearchInput) xSearchInput.oninput=()=>xRenderEmps();
+  const xSelAllBtn=document.getElementById('xSelectAllEmps');
+  if(xSelAllBtn) xSelAllBtn.onclick=()=>{ document.querySelectorAll('.xEmpChk').forEach(c=>{c.checked=true; xSelectedEmps.add(c.value);}); };
+  const xDeselAllBtn=document.getElementById('xDeselectAllEmps');
+  if(xDeselAllBtn) xDeselAllBtn.onclick=()=>{ document.querySelectorAll('.xEmpChk').forEach(c=>{c.checked=false; xSelectedEmps.delete(c.value);}); };
+
+  const xGetFilters = () => ({
+    depts:[...xSelectedDepts], teams:[...xSelectedTeams], empIds:[...xSelectedEmps],
+    dateFrom: document.getElementById('xDateFrom').value, dateTo: document.getElementById('xDateTo').value
+  });
+
+  const xApplyBtn=document.getElementById('xApplyFilters');
+  if(xApplyBtn) xApplyBtn.onclick = async () => {
+    // Execution-logic permission check — this feature must never run for a non-admin, even if somehow invoked
+    // (the route guard already prevents this page from rendering at all for anyone else; this is defense in depth).
+    if(state.session.role!=='admin') return;
+    const box=document.getElementById('xPreviewBox');
+    box.innerHTML='<p style="color:var(--muted)">'+T('exporting_loading')+'</p>';
+    const ds = await buildExportDataset(xGetFilters());
+    if(!ds.employees.length){ box.innerHTML='<p style="color:var(--bad)">'+T('export_no_data_msg')+'</p>'; return; }
+    box.innerHTML = `<div class="qreview-summary">
+      <div class="kc"><div><div class="l">${T('export_preview_emps')}</div><div class="v">${ds.employees.length}</div></div></div>
+      <div class="kc"><div><div class="l">${T('export_preview_exams')}</div><div class="v">${ds.distinctExamCount}</div></div></div>
+      <div class="kc"><div><div class="l">${T('export_preview_attempts')}</div><div class="v">${ds.results.length}</div></div></div>
+      <div class="kc"><div><div class="l">${T('export_preview_answers')}</div><div class="v">${ds.answerRowCount}</div></div></div>
+    </div>`;
+  };
+
+  let xExportBusy=false;
+  const xExportBtn=document.getElementById('xExportBtn');
+  if(xExportBtn) xExportBtn.onclick = async () => {
+    if(xExportBusy) return; // belt-and-braces against a double click slipping through before disabled takes effect
+    if(state.session.role!=='admin'){ alert(T('unauthorized_export')); return; } // same defense-in-depth check
+    xExportBusy=true;
+    const btn=xExportBtn, label=document.getElementById('xExportLabel'), msg=document.getElementById('xExportMsg');
+    const prevLabel=label.textContent;
+    btn.disabled=true; btn.classList.add('loading'); label.textContent=T('exporting_loading'); msg.textContent='';
+    try{
+      const filters = xGetFilters();
+      const ds = await buildExportDataset(filters);
+      if(!ds.employees.length){ msg.style.color='var(--bad)'; msg.textContent=T('export_no_data_msg'); return; }
+      await buildAndDownloadExportWorkbook(ds, filters);
+      msg.style.color='var(--ok)'; msg.textContent=T('export_success_msg');
+      alLogExport('system-export.xlsx', ds.employees.length + ds.results.length + ds.answerRowCount);
+    }catch(e){
+      console.error(e);
+      msg.style.color='var(--bad)'; msg.textContent=T('export_error_msg');
+    }finally{
+      xExportBusy=false;
+      btn.disabled=false; btn.classList.remove('loading'); label.textContent=prevLabel;
+    }
   };
 }
 
