@@ -359,6 +359,33 @@ const DICT={
     export_no_data_msg:'لا توجد بيانات مطابقة لهذه الفلاتر.', export_preview_title:'معاينة قبل التصدير',
     export_preview_emps:'الموظفون المطابقون', export_preview_exams:'الامتحانات المختلفة', export_preview_attempts:'المحاولات',
     export_preview_answers:'الإجابات', unauthorized_export:'هذه الميزة متاحة لمالك النظام فقط.',
+    col_recipients_count:'عدد المستلمين', col_seen_count:'شوهدت', col_from:'من',
+    msg_status_scheduled:'مجدولة', msg_status_draft:'مسودة', msg_status_archived:'مؤرشفة',
+    msg_replied:'تم الرد', msg_awaiting_reply:'بانتظار الرد', msg_open_details:'عرض التفاصيل',
+    msg_cancel_schedule:'إلغاء الجدولة', msg_archive:'أرشفة', msg_restore:'استعادة', msg_resend_unread:'إعادة الإرسال لمن لم يقرأ',
+    msg_star:'تمييز كمهمة', msg_unstar:'إلغاء التمييز', msg_read_at:'قرأها في', msg_not_read:'لم تُقرأ بعد',
+    msg_replies_title:'الردود', msg_no_replies:'لا توجد ردود بعد.', msg_reply_placeholder:'اكتب ردك هنا...', msg_send_reply:'إرسال الرد',
+    msg_count_total:'إجمالي المراسلات', msg_count_unread:'غير مقروءة', msg_count_awaiting_reply:'بانتظار الرد',
+    msg_count_urgent:'عاجلة', msg_count_drafts:'مسودات', msg_count_scheduled:'مجدولة',
+    msg_compose_title:'مركز المراسلات', msg_templates_btn:'القوالب', msg_new_btn:'إنشاء مراسلة جديدة',
+    msg_search_placeholder:'ابحث بالاسم، الرقم الوظيفي، العنوان، المحتوى، أو معرف المراسلة...',
+    msg_quick_all:'الكل', msg_quick_unread:'غير مقروءة', msg_quick_urgent:'عاجلة', msg_quick_important:'مهمة',
+    msg_quick_awaiting:'بانتظار الرد', msg_quick_replied:'تم الرد عليها', msg_quick_from_me:'مرسلة مني', msg_quick_to_me:'واردة إليّ',
+    msg_tab_all:'الكل', msg_tab_inbox:'الوارد', msg_tab_sent:'المرسلة', msg_tab_drafts:'المسودات', msg_tab_scheduled:'المجدولة', msg_tab_archived:'المؤرشفة',
+    msg_advanced_filters:'فلاتر متقدمة', msg_clear_filters:'مسح الفلاتر',
+    msg_filter_read:'حالة القراءة', msg_filter_all_read:'قرأها الجميع', msg_filter_has_unread:'يوجد غير مقروء',
+    msg_filter_priority:'الأولوية', msg_filter_user_type:'نوع المستخدم المستلم', msg_results_count:'عدد النتائج المطابقة',
+    msg_templates_title:'قوالب الرسائل', msg_use_template:'استخدام', msg_no_templates:'لا توجد قوالب بعد.',
+    msg_template_new_subject:'عنوان القالب', msg_template_new_body:'نص القالب', msg_save_template:'حفظ القالب كجديد',
+    msg_recipient_depts:'الأقسام', msg_recipient_teams:'الفرق (قادة الفرق)', msg_target_all_employees:'جميع الموظفين',
+    msg_target_all_leaders:'جميع قادة الفرق', msg_recipient_individuals:'موظفون محددون (مع إمكانية الاستبعاد بإلغاء التحديد)',
+    msg_related_exam:'مرتبط باختبار (اختياري)', msg_reply_required:'يتطلب ردًا من المستلم', msg_schedule_for:'جدولة الإرسال (اختياري)',
+    msg_schedule_note:'ملاحظة: الإرسال المجدول في هذا النظام "أفضل جهد" — يُنفَّذ فعليًا عند فتح أحد المسؤولين لمركز المراسلات بعد حلول الموعد، وليس بدقة الثانية، لأن المشروع الحالي لا يحتوي خادمًا (Cloud Function) ينفّذ الجدولة بشكل مستقل عن المتصفح.',
+    msg_save_draft:'حفظ كمسودة', msg_send_now:'إرسال الآن', msg_saving:'جاري الحفظ...', msg_sending:'جاري الإرسال...',
+    msg_draft_saved:'تم حفظ المسودة بنجاح.', msg_sent_ok:'تم إرسال الرسالة بنجاح.', msg_scheduled_ok:'تمت جدولة الرسالة بنجاح.',
+    msg_need_subject_body:'أدخل عنوان الرسالة ونصها.', msg_need_recipients:'اختر مستلمًا واحدًا على الأقل.',
+    msg_confirm_cancel_schedule:'إلغاء هذه الرسالة المجدولة؟ ستتحول إلى مسودة ولن تُرسل تلقائيًا.',
+    msg_preview_title:'معاينة المستلمين قبل الإرسال', msg_total_recipients:'الإجمالي', msg_all_already_read:'كل المستلمين قرأوا هذه الرسالة بالفعل.',
     deselect_all_shown:'إلغاء تحديد الكل', team_leaders_label:'قادة الفرق (يمكن اختيار أكثر من قائد)',
     no_leaders_available:'لا يوجد قادة فرق متاحون.', search_emp_name_id:'ابحث بالاسم أو الرقم الوظيفي...',
     col_leader:'قائد الفريق', assign_excluded_reason:'لدى الموظف إسناد نشط لنفس الامتحان بالفعل',
@@ -593,6 +620,33 @@ const DICT={
     export_no_data_msg:'No data matches these filters.', export_preview_title:'Preview before export',
     export_preview_emps:'Matching employees', export_preview_exams:'Distinct exams', export_preview_attempts:'Attempts',
     export_preview_answers:'Answers', unauthorized_export:'This feature is available to the system owner only.',
+    col_recipients_count:'Recipients', col_seen_count:'Seen', col_from:'From',
+    msg_status_scheduled:'Scheduled', msg_status_draft:'Draft', msg_status_archived:'Archived',
+    msg_replied:'Replied', msg_awaiting_reply:'Awaiting reply', msg_open_details:'View details',
+    msg_cancel_schedule:'Cancel schedule', msg_archive:'Archive', msg_restore:'Restore', msg_resend_unread:'Resend to unread',
+    msg_star:'Mark important', msg_unstar:'Unmark', msg_read_at:'Read at', msg_not_read:'Not read yet',
+    msg_replies_title:'Replies', msg_no_replies:'No replies yet.', msg_reply_placeholder:'Write your reply...', msg_send_reply:'Send reply',
+    msg_count_total:'Total messages', msg_count_unread:'Unread', msg_count_awaiting_reply:'Awaiting reply',
+    msg_count_urgent:'Urgent', msg_count_drafts:'Drafts', msg_count_scheduled:'Scheduled',
+    msg_compose_title:'Messaging Center', msg_templates_btn:'Templates', msg_new_btn:'New message',
+    msg_search_placeholder:'Search by name, employee ID, subject, content, or message ID...',
+    msg_quick_all:'All', msg_quick_unread:'Unread', msg_quick_urgent:'Urgent', msg_quick_important:'Important',
+    msg_quick_awaiting:'Awaiting reply', msg_quick_replied:'Replied', msg_quick_from_me:'From me', msg_quick_to_me:'To me',
+    msg_tab_all:'All', msg_tab_inbox:'Inbox', msg_tab_sent:'Sent', msg_tab_drafts:'Drafts', msg_tab_scheduled:'Scheduled', msg_tab_archived:'Archived',
+    msg_advanced_filters:'Advanced filters', msg_clear_filters:'Clear filters',
+    msg_filter_read:'Read status', msg_filter_all_read:'Read by everyone', msg_filter_has_unread:'Has unread',
+    msg_filter_priority:'Priority', msg_filter_user_type:'Recipient user type', msg_results_count:'Matching results',
+    msg_templates_title:'Message templates', msg_use_template:'Use', msg_no_templates:'No templates yet.',
+    msg_template_new_subject:'Template subject', msg_template_new_body:'Template body', msg_save_template:'Save as new template',
+    msg_recipient_depts:'Departments', msg_recipient_teams:'Teams (team leaders)', msg_target_all_employees:'All employees',
+    msg_target_all_leaders:'All team leaders', msg_recipient_individuals:'Specific employees (uncheck to exclude)',
+    msg_related_exam:'Linked exam (optional)', msg_reply_required:'Requires a reply from the recipient', msg_schedule_for:'Schedule send (optional)',
+    msg_schedule_note:'Note: scheduled sending here is "best effort" — it actually fires once an admin opens the Messaging Center after the due time, not to the second, because this project has no server (Cloud Function) that runs scheduling independently of the browser.',
+    msg_save_draft:'Save as draft', msg_send_now:'Send now', msg_saving:'Saving...', msg_sending:'Sending...',
+    msg_draft_saved:'Draft saved successfully.', msg_sent_ok:'Message sent successfully.', msg_scheduled_ok:'Message scheduled successfully.',
+    msg_need_subject_body:'Enter a subject and body.', msg_need_recipients:'Choose at least one recipient.',
+    msg_confirm_cancel_schedule:'Cancel this scheduled message? It will become a draft and will not be sent automatically.',
+    msg_preview_title:'Recipient preview before sending', msg_total_recipients:'Total', msg_all_already_read:'All recipients have already read this message.',
     deselect_all_shown:'Deselect all', team_leaders_label:'Team leaders (you can pick more than one)',
     no_leaders_available:'No team leaders available.', search_emp_name_id:'Search by name or employee ID...',
     col_leader:'Team leader', assign_excluded_reason:'The employee already has an active assignment for this exam',
@@ -852,6 +906,19 @@ const AL_TYPES={
  'message.send':{cat:'messages',ar:'إرسال رسالة',en:'Send message'},
  'message.update':{cat:'messages',ar:'تعديل رسالة',en:'Edit message'},
  'message.delete':{cat:'messages',ar:'حذف رسالة',en:'Delete message'},
+ 'message.draft_save':{cat:'messages',ar:'حفظ مسودة',en:'Save draft'},
+ 'message.draft_delete':{cat:'messages',ar:'حذف مسودة',en:'Delete draft'},
+ 'message.schedule':{cat:'messages',ar:'جدولة رسالة',en:'Schedule message'},
+ 'message.schedule_sent':{cat:'messages',ar:'تنفيذ إرسال مجدول',en:'Scheduled message dispatched'},
+ 'message.schedule_cancel':{cat:'messages',ar:'إلغاء رسالة مجدولة',en:'Cancel scheduled message'},
+ 'message.send_fail':{cat:'messages',ar:'فشل إرسال رسالة',en:'Message send failed'},
+ 'message.recipient_exclude':{cat:'messages',ar:'استبعاد مستلم',en:'Exclude recipient'},
+ 'message.read':{cat:'messages',ar:'قراءة رسالة',en:'Message read'},
+ 'message.reply':{cat:'messages',ar:'الرد على رسالة',en:'Reply to message'},
+ 'message.archive':{cat:'messages',ar:'أرشفة مراسلة',en:'Archive message'},
+ 'message.restore':{cat:'messages',ar:'استعادة مراسلة',en:'Restore message'},
+ 'message.template_save':{cat:'messages',ar:'حفظ قالب رسالة',en:'Save message template'},
+ 'message.template_delete':{cat:'messages',ar:'حذف قالب رسالة',en:'Delete message template'},
  'suggestion.create':{cat:'messages',ar:'إنشاء اقتراح سؤال',en:'Create question suggestion'},
  'suggestion.update':{cat:'messages',ar:'تعديل اقتراح',en:'Edit suggestion'},
  'suggestion.reply':{cat:'messages',ar:'الرد على اقتراح',en:'Reply to suggestion'},
@@ -3932,69 +3999,577 @@ function attachSettings(){
 }
 
 // ---------- ADMIN: messages ----------
+// ================= Messaging Center (admin + leader) =================
+// Schema note: these fields are ADDITIVE to the existing 'messages' collection — nothing old is removed or
+// restructured. Old messages (toEmployeeId:'all'|'team'|<id>, no status field) keep working exactly as
+// before via the fallback branches below; only new messages created from here on use the richer fields.
+function msgRecipientIds(m, allEmps){
+  if(Array.isArray(m.recipientIds)) return m.recipientIds;
+  if(m.toEmployeeId==='all') return allEmps.map(e=>e.id);
+  if(m.toEmployeeId==='team') return allEmps.filter(e=>e.teamLeaderId===m.toTeamId).map(e=>e.id);
+  if(m.toEmployeeId) return [m.toEmployeeId];
+  return [];
+}
+function msgRecipientLeaderIds(m){ return Array.isArray(m.recipientLeaderIds) ? m.recipientLeaderIds : []; }
+function msgStatus(m){ return m.status || 'sent'; } // every pre-existing message was, by definition, already sent
+function msgPriorityLabel(p){ return p==='urgent'?'عاجلة':p==='important'?'مهمة':'عادية'; }
+function msgPriorityCls(p){ return p==='urgent'?'bad':p==='important'?'warn':'ok'; }
+function msgReplies(m){ return Array.isArray(m.replies) ? m.replies : []; }
+// Archiving is PERSONAL to whoever archives it (same per-viewer pattern as seenBy/deletedBy) — it must never
+// hide a message from someone else's view, including the original sender's own "sent" list.
+function archivedByOf(m,id){ return !!(m.archivedBy && m.archivedBy[id]); }
+
+// Turns a recipient-targeting config into the FINAL, de-duplicated list of real employees/leaders — this
+// exact resolved list (never just a count, and never re-derived from the config after the fact) is what
+// gets written as recipientIds/recipientLeaderIds at send time, per "تحقق من قائمة المستلمين الفعلية قبل الإرسال".
+function resolveMessageTargets(allEmps, allLeaders, cfg){
+  const empSet = new Map();
+  if(cfg.allEmployees || (cfg.roles||[]).includes('employee')) allEmps.forEach(e=>empSet.set(e.id,e));
+  (cfg.depts||[]).forEach(d=> allEmps.filter(e=>e.dept===d).forEach(e=>empSet.set(e.id,e)) );
+  (cfg.teams||[]).forEach(tid=> allEmps.filter(e=>e.teamLeaderId===tid).forEach(e=>empSet.set(e.id,e)) );
+  (cfg.employeeIds||[]).forEach(id=>{ const e=allEmps.find(x=>x.id===id); if(e) empSet.set(e.id,e); });
+  (cfg.excludeIds||[]).forEach(id=>empSet.delete(id));
+  const leaderSet = new Map();
+  if((cfg.roles||[]).includes('leader')) allLeaders.forEach(l=>leaderSet.set(l.id,l));
+  (cfg.leaderIds||[]).forEach(id=>{ const l=allLeaders.find(x=>x.id===id); if(l) leaderSet.set(l.id,l); });
+  return { employees:[...empSet.values()], leaders:[...leaderSet.values()] };
+}
+
+// Best-effort scheduled dispatch: this project has no Cloud Function / server cron, so a scheduled message
+// can only go out once someone with access opens the Messaging Center while it is already due. This is NOT
+// a guaranteed precise-time delivery — the "المجدولة" tab says so plainly; a truly reliable implementation
+// needs a Firebase Scheduled (Cloud) Function, which is outside what a static, client-only page can do.
+async function dispatchDueScheduledMessages(){
+  if(!db) return 0;
+  let all; try{ all = await listAll('messages'); }catch(e){ return 0; }
+  const due = all.filter(m=>msgStatus(m)==='scheduled' && m.scheduledFor && m.scheduledFor<=Date.now());
+  for(const m of due){
+    const ok = await setDoc('messages', m.id, {status:'sent', sentAt:Date.now(), createdAt:Date.now()}, {silent:true});
+    if(ok) logActivity({type:'message.schedule_sent', targetId:m.id, targetName:m.subject||'', examIds:m.examId?[m.examId]:[],
+      newValue:{recipientCount:(m.recipientIds||[]).length}, desc:['تم تنفيذ إرسال مجدول: '+(m.subject||''),'Scheduled message dispatched: '+(m.subject||'')]});
+  }
+  return due.length;
+}
+
+let msgCenterTab='all', msgQuickFilter='all', msgSearchText='', msgAdvOpen=false, msgComposeOpen=false, msgComposeEditId=null, msgTemplatesOpen=false;
+let msgAdvFilters={depts:[],teams:[],dateFrom:'',dateTo:'',readStatus:'',replyStatus:'',priority:'',userType:''};
+
+function msgMatchesSearch(m, allEmps, allLeaders, q){
+  if(!q) return true; q=q.toLowerCase();
+  if((m.subject||'').toLowerCase().includes(q) || (m.body||'').toLowerCase().includes(q)) return true;
+  if(m.id && m.id.toLowerCase().includes(q)) return true;
+  const fromName = m.fromId==='admin' ? T('admin_label') : ((allLeaders.find(l=>l.id===m.fromId)||{}).name||'');
+  if(fromName.toLowerCase().includes(q)) return true;
+  const recEmps = allEmps.filter(e=>msgRecipientIds(m,allEmps).includes(e.id));
+  if(recEmps.some(e=>(e.name||'').toLowerCase().includes(q) || String(e.empId||'').toLowerCase().includes(q))) return true;
+  const recLeaders = allLeaders.filter(l=>msgRecipientLeaderIds(m).includes(l.id));
+  return recLeaders.some(l=>(l.name||'').toLowerCase().includes(q));
+}
+function msgMatchesAdv(m, allEmps){
+  const f=msgAdvFilters;
+  if(f.depts.length||f.teams.length){
+    const recEmps=allEmps.filter(e=>msgRecipientIds(m,allEmps).includes(e.id));
+    if(f.depts.length && !recEmps.some(e=>f.depts.includes(e.dept))) return false;
+    if(f.teams.length && !recEmps.some(e=>f.teams.includes(e.teamLeaderId))) return false;
+  }
+  if(f.dateFrom && (m.createdAt||0) < new Date(f.dateFrom+'T00:00:00').getTime()) return false;
+  if(f.dateTo && (m.createdAt||0) > new Date(f.dateTo+'T23:59:59.999').getTime()) return false;
+  if(f.priority && (m.priority||'normal')!==f.priority) return false;
+  if(f.replyStatus==='replied' && !msgReplies(m).length) return false;
+  if(f.replyStatus==='not_replied' && msgReplies(m).length) return false;
+  if(f.userType==='leader' && !msgRecipientLeaderIds(m).length) return false;
+  if(f.userType==='employee' && !msgRecipientIds(m,allEmps).length) return false;
+  if(f.readStatus){
+    const allIds=[...msgRecipientIds(m,allEmps),...msgRecipientLeaderIds(m)];
+    const allRead = allIds.length>0 && allIds.every(id=>seenAtOf(m,id));
+    if(f.readStatus==='all_read' && !allRead) return false;
+    if(f.readStatus==='has_unread' && allRead) return false;
+  }
+  return true;
+}
 async function messagesView(){
-  const [emps,exams0,messages]=await Promise.all([listAll('employees'),listAll('exams'),listAll('messages')]);
+  await dispatchDueScheduledMessages();
+  const [emps,leaders0,exams0,templatesAll,messages]=await Promise.all([
+    listAll('employees'),listAll('teamLeaders'),listAll('exams'),listAll('messages'),listAll('messages')
+  ]);
   const exams=ownExams(exams0);
+  const leaders=visibleLeaders(leaders0);
   const isL=isLeaderSession(), me=state.session;
-  const pickEmps = isL ? emps.filter(e=>e.teamLeaderId===me.id) : emps;
-  const sorted=(isL? messages.filter(m=>m.fromId===me.id) : [...messages]).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  const msgHtml = sorted.map(m=>{
-    const recipients = m.toEmployeeId==='all' ? emps : (m.toEmployeeId==='team' ? emps.filter(e=>e.teamLeaderId===m.toTeamId) : emps.filter(e=>e.id===m.toEmployeeId));
-    const seenCount = recipients.filter(e=>seenAtOf(m,e.id)).length;
-    const seenListHtml = recipients.map(e=>{
-      const seenAt=seenAtOf(m,e.id);
-      return `<tr><td>${e.name}</td><td>${seenAt? '<span class="badge ok">شاهدها في '+new Date(seenAt).toLocaleString('ar-EG')+'</span>' : '<span class="badge warn">لم تُشاهد بعد</span>'}</td></tr>`;
-    }).join('');
-    return `<div class="card">
-      <div style="display:flex;justify-content:space-between;flex-wrap:wrap">
-        <strong>${m.subject}</strong>
+  const myId = isL? me.id : 'admin';
+  const depts=[...new Set(emps.map(e=>e.dept).filter(Boolean))];
+  const templates = messages.filter(m=>msgStatus(m)==='template' && (isL? m.fromId===myId : true));
+
+  // Same existing visibility rule as before (leader sees only their own), just widened so a leader can also
+  // see messages where THEY were explicitly targeted as a recipient (a brand-new capability — a leader
+  // could not receive anything before this update).
+  const scoped = messages.filter(m=>{
+    if(msgStatus(m)==='template') return false;
+    if(!isL) return true;
+    return m.fromId===me.id || msgRecipientLeaderIds(m).includes(me.id);
+  });
+
+  const sentMsgs = scoped.filter(m=>msgStatus(m)==='sent');
+  const total = sentMsgs.length;
+  const inboxUnread = sentMsgs.filter(m=>msgRecipientLeaderIds(m).includes(myId) && !seenAtOf(m,myId)).length;
+  const sentWithUnread = sentMsgs.filter(m=>m.fromId===myId && [...msgRecipientIds(m,emps),...msgRecipientLeaderIds(m)].some(id=>!seenAtOf(m,id))).length;
+  const unreadCount = inboxUnread + sentWithUnread;
+  const awaitingReply = sentMsgs.filter(m=>m.replyRequired && !msgReplies(m).length).length;
+  const urgentCount = sentMsgs.filter(m=>m.priority==='urgent').length;
+  const draftsCount = scoped.filter(m=>msgStatus(m)==='draft' && m.fromId===myId).length;
+  const scheduledCount = scoped.filter(m=>msgStatus(m)==='scheduled' && m.fromId===myId).length;
+
+  let tabSet;
+  if(msgCenterTab==='inbox') tabSet = sentMsgs.filter(m=>msgRecipientLeaderIds(m).includes(myId));
+  else if(msgCenterTab==='sent') tabSet = sentMsgs.filter(m=>m.fromId===myId);
+  else if(msgCenterTab==='drafts') tabSet = scoped.filter(m=>msgStatus(m)==='draft' && m.fromId===myId);
+  else if(msgCenterTab==='scheduled') tabSet = scoped.filter(m=>msgStatus(m)==='scheduled' && m.fromId===myId);
+  else if(msgCenterTab==='archived') tabSet = sentMsgs.filter(m=>archivedByOf(m,myId));
+  else tabSet = sentMsgs; // 'all'
+
+  if(msgCenterTab!=='drafts' && msgCenterTab!=='scheduled' && msgCenterTab!=='archived'){
+    if(msgQuickFilter==='unread') tabSet = tabSet.filter(m=> (msgRecipientLeaderIds(m).includes(myId)&&!seenAtOf(m,myId)) || (m.fromId===myId && [...msgRecipientIds(m,emps),...msgRecipientLeaderIds(m)].some(id=>!seenAtOf(m,id))) );
+    else if(msgQuickFilter==='urgent') tabSet = tabSet.filter(m=>m.priority==='urgent');
+    else if(msgQuickFilter==='important') tabSet = tabSet.filter(m=>m.priority==='important');
+    else if(msgQuickFilter==='awaiting_reply') tabSet = tabSet.filter(m=>m.replyRequired && !msgReplies(m).length);
+    else if(msgQuickFilter==='replied') tabSet = tabSet.filter(m=>msgReplies(m).length);
+    else if(msgQuickFilter==='from_me') tabSet = tabSet.filter(m=>m.fromId===myId);
+    else if(msgQuickFilter==='to_me') tabSet = tabSet.filter(m=>msgRecipientLeaderIds(m).includes(myId));
+  }
+  if(msgCenterTab!=='archived') tabSet = tabSet.filter(m=> msgCenterTab==='all' ? true : !archivedByOf(m,myId)); // archived rows only surface in their own tab, and only for whoever archived them
+  tabSet = tabSet.filter(m=>msgMatchesSearch(m,emps,leaders,msgSearchText) && msgMatchesAdv(m,emps));
+  tabSet = [...tabSet].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+
+  const chip=(key,label)=>`<button type="button" class="btn ${msgQuickFilter===key?'':'sec'}" data-quick="${key}" style="padding:4px 10px;font-size:12px">${label}</button>`;
+  const tab=(key,label,count)=>`<button type="button" class="btn ${msgCenterTab===key?'':'sec'}" data-tab="${key}" style="padding:6px 12px">${label}${count!=null?' ('+count+')':''}</button>`;
+
+  const msgCard = (m) => {
+    const recEmps = emps.filter(e=>msgRecipientIds(m,emps).includes(e.id));
+    const recLeaders = leaders.filter(l=>msgRecipientLeaderIds(m).includes(l.id));
+    const allRecIds=[...recEmps.map(e=>e.id),...recLeaders.map(l=>l.id)];
+    const seenCount = allRecIds.filter(id=>seenAtOf(m,id)).length;
+    const fromName = m.fromId==='admin' ? T('admin_label') : ((leaders.find(l=>l.id===m.fromId)||{}).name || T('deleted_emp'));
+    const st = msgStatus(m);
+    const open = msgDetailOpenId===m.id;
+    const recipLine = st==='draft'||st==='scheduled'
+      ? `${recEmps.length+recLeaders.length} ${T('col_recipients_count')}`
+      : `${T('col_recipients_count')}: ${allRecIds.length} — ${T('col_seen_count')}: ${seenCount}/${allRecIds.length}`;
+    return `<div class="card" style="border-inline-start:4px solid var(--${msgPriorityCls(m.priority)})">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+        <strong>${esc(m.subject||'(بدون عنوان)')} ${m.important?'⭐':''}</strong>
         <small style="color:var(--muted)">${m.createdAt?new Date(m.createdAt).toLocaleString('ar-EG'):''}</small>
       </div>
-      <p style="margin:8px 0">${m.body}</p>
-      <p style="font-size:12px;color:var(--muted)">إلى: ${m.toEmployeeId==='all'?'كل الموظفين':(m.toEmployeeId==='team'?'كل أفراد الفريق':(recipients[0]?recipients[0].name:T('deleted_emp')))} — شاهدها ${seenCount} من ${recipients.length}</p>
-      ${isL?'':`<button class="btn sec" data-toggleseen="${m.id}" style="padding:4px 10px">رآيه</button>`}
-      <button class="btn danger" data-delmsg="${m.id}" style="padding:4px 10px">${T('delete_btn')}</button>
-      ${isL?'':`<div class="table-wrap" id="seen-${m.id}" style="display:none;margin-top:8px"><table><tr><th>${T('col_employee')}</th><th>${T('col_status')}</th></tr>${seenListHtml}</table></div>`}
+      <p style="font-size:12px;color:var(--muted);margin:4px 0">
+        ${T('col_from')}: ${esc(fromName)} — ${recipLine}
+        <span class="badge ${msgPriorityCls(m.priority)}">${msgPriorityLabel(m.priority)}</span>
+        ${st==='scheduled'?`<span class="badge warn">${T('msg_status_scheduled')}: ${m.scheduledFor?new Date(m.scheduledFor).toLocaleString('ar-EG'):''}</span>`:''}
+        ${st==='draft'?`<span class="badge warn">${T('msg_status_draft')}</span>`:''}
+        ${archivedByOf(m,myId)?`<span class="badge">${T('msg_status_archived')}</span>`:''}
+        ${m.replyRequired?`<span class="badge ${msgReplies(m).length?'ok':'warn'}">${msgReplies(m).length?T('msg_replied'):T('msg_awaiting_reply')}</span>`:''}
+      </p>
+      <p style="margin:8px 0;white-space:pre-wrap">${esc((m.body||'').slice(0,180))}${(m.body||'').length>180?'…':''}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn sec" data-detail="${m.id}" style="padding:4px 10px">${open?T('close'):T('msg_open_details')}</button>
+        ${(st==='draft'||st==='scheduled') && m.fromId===myId ? `<button class="btn sec" data-editmsg="${m.id}" style="padding:4px 10px">${T('edit')}</button>`:''}
+        ${st==='scheduled' && m.fromId===myId ? `<button class="btn danger" data-cancelsched="${m.id}" style="padding:4px 10px">${T('msg_cancel_schedule')}</button>`:''}
+        ${st==='sent' && !archivedByOf(m,myId) ? `<button class="btn sec" data-archive="${m.id}" style="padding:4px 10px">${T('msg_archive')}</button>`:''}
+        ${archivedByOf(m,myId) ? `<button class="btn sec" data-restore="${m.id}" style="padding:4px 10px">${T('msg_restore')}</button>`:''}
+        ${st==='sent' && m.fromId===myId && allRecIds.length>seenCount ? `<button class="btn sec" data-resendunread="${m.id}" style="padding:4px 10px">${T('msg_resend_unread')}</button>`:''}
+        <button class="btn sec" data-star="${m.id}" style="padding:4px 10px">${m.important?T('msg_unstar'):T('msg_star')}</button>
+        ${m.fromId===myId ? `<button class="btn danger" data-delmsg="${m.id}" style="padding:4px 10px">${T('delete_btn')}</button>` : ''}
+      </div>
+      ${open?`<div style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px">
+        ${(recEmps.length||recLeaders.length)?`<div class="table-wrap"><table><tr><th>${T('col_employee')}</th><th>${T('col_status')}</th></tr>
+          ${recEmps.map(e=>`<tr><td>${esc(e.name)}</td><td>${seenAtOf(m,e.id)?'<span class="badge ok">'+T('msg_read_at')+' '+new Date(seenAtOf(m,e.id)).toLocaleString('ar-EG')+'</span>':'<span class="badge warn">'+T('msg_not_read')+'</span>'}</td></tr>`).join('')}
+          ${recLeaders.map(l=>`<tr><td>${esc(l.name)} (${T('team_leader_label')})</td><td>${seenAtOf(m,l.id)?'<span class="badge ok">'+T('msg_read_at')+' '+new Date(seenAtOf(m,l.id)).toLocaleString('ar-EG')+'</span>':'<span class="badge warn">'+T('msg_not_read')+'</span>'}</td></tr>`).join('')}
+        </table></div>`:''}
+        <div style="margin-top:10px">
+          <b style="font-size:13px">${T('msg_replies_title')} (${msgReplies(m).length})</b>
+          ${msgReplies(m).map(r=>`<div style="margin-top:6px;padding:8px;background:var(--surface2,rgba(255,255,255,.03));border-radius:8px">
+            <div style="display:flex;justify-content:space-between"><b style="font-size:12px">${esc(r.fromName||'')}</b><small style="color:var(--muted)">${r.createdAt?new Date(r.createdAt).toLocaleString('ar-EG'):''}</small></div>
+            <p style="margin:4px 0;font-size:13px">${esc(r.body||'')}</p>
+          </div>`).join('') || `<p style="color:var(--muted);font-size:12px">${T('msg_no_replies')}</p>`}
+          ${st==='sent'?`<div style="margin-top:8px"><textarea data-replybox="${m.id}" rows="2" style="width:100%" placeholder="${T('msg_reply_placeholder')}"></textarea>
+          <button class="btn" data-sendreply="${m.id}" style="padding:4px 10px;margin-top:4px">${T('msg_send_reply')}</button></div>`:''}
+        </div>
+      </div>`:''}
     </div>`;
-  }).join('');
+  };
+
   return `<h1>${T('messages_title')}</h1>
   <div class="card" id="notifBox"></div>
-  <div class="card">
-    <h3>إرسال إرشادات للموظفين</h3>
-    <div class="row">
-      <div><label>المرسل إليه</label><select id="mTo"><option value="${isL?'team':'all'}">${isL?'-- كل أفراد فريقي --':'-- كل الموظفين --'}</option>${pickEmps.map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}</select></div>
-      <div><label>مرتبط باختبار (اختياري)</label><select id="mExam"><option value="">${T('none')}</option>${exams.map(x=>`<option value="${x.id}">${x.name}</option>`).join('')}</select></div>
-    </div>
-    <label>عنوان الرسالة</label><input id="mSubject" style="width:100%">
-    <label>نص الإرشادات</label><textarea id="mBody" rows="4" style="width:100%"></textarea>
-    <button class="btn" id="sendMsg" style="margin-top:8px">${T('send_msg')}</button>
+  <div class="qreview-summary">
+    <div class="kc"><div><div class="l">${T('msg_count_total')}</div><div class="v">${total}</div></div></div>
+    <div class="kc"><div><div class="l">${T('msg_count_unread')}</div><div class="v" style="color:var(--warn)">${unreadCount}</div></div></div>
+    <div class="kc"><div><div class="l">${T('msg_count_awaiting_reply')}</div><div class="v">${awaitingReply}</div></div></div>
+    <div class="kc"><div><div class="l">${T('msg_count_urgent')}</div><div class="v" style="color:var(--bad)">${urgentCount}</div></div></div>
+    <div class="kc"><div><div class="l">${T('msg_count_drafts')}</div><div class="v">${draftsCount}</div></div></div>
+    <div class="kc"><div><div class="l">${T('msg_count_scheduled')}</div><div class="v">${scheduledCount}</div></div></div>
   </div>
-  <h3>${T('sent_messages')}</h3>
-  ${msgHtml || '<p style="color:var(--muted)">لا توجد رسائل مرسلة بعد.</p>'}`;
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center">
+      <h3 style="margin:0">${T('msg_compose_title')}</h3>
+      <div style="display:flex;gap:8px">
+        <button class="btn sec" id="msgToggleTemplates" style="padding:5px 12px">${T('msg_templates_btn')}</button>
+        <button class="btn" id="msgToggleCompose" style="padding:5px 12px">${msgComposeOpen?T('close'):T('msg_new_btn')}</button>
+      </div>
+    </div>
+    ${msgTemplatesOpen?renderTemplatesBox(templates):''}
+    ${msgComposeOpen?renderComposeBox(isL?emps.filter(e=>e.teamLeaderId===me.id):emps, leaders, isL?[...new Set(emps.filter(e=>e.teamLeaderId===me.id).map(e=>e.dept).filter(Boolean))]:depts, exams, templates):''}
+  </div>
+
+  <div class="card">
+    <input id="msgSearch" value="${esc(msgSearchText)}" placeholder="${T('msg_search_placeholder')}" style="width:100%;margin-bottom:10px">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      ${chip('all',T('msg_quick_all'))}${chip('unread',T('msg_quick_unread'))}${chip('urgent',T('msg_quick_urgent'))}${chip('important',T('msg_quick_important'))}
+      ${chip('awaiting_reply',T('msg_quick_awaiting'))}${chip('replied',T('msg_quick_replied'))}${chip('from_me',T('msg_quick_from_me'))}${chip('to_me',T('msg_quick_to_me'))}
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      ${tab('all',T('msg_tab_all'))}${tab('inbox',T('msg_tab_inbox'))}${tab('sent',T('msg_tab_sent'))}${tab('drafts',T('msg_tab_drafts'),draftsCount)}${tab('scheduled',T('msg_tab_scheduled'),scheduledCount)}${tab('archived',T('msg_tab_archived'))}
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button class="btn sec" id="msgToggleAdv" style="padding:5px 12px">${T('msg_advanced_filters')}</button>
+      <button class="btn sec" id="msgClearFilters" style="padding:5px 12px">${T('msg_clear_filters')}</button>
+    </div>
+    ${msgAdvOpen?`<div class="row" style="margin-bottom:10px">
+      <div><label>${T('dept')}</label><select id="msgFDept" multiple size="4" style="width:100%">${depts.map(d=>`<option value="${esc(d)}" ${msgAdvFilters.depts.includes(d)?'selected':''}>${esc(d)}</option>`).join('')}</select></div>
+      <div><label>${T('col_leader')}</label><select id="msgFTeam" multiple size="4" style="width:100%">${leaders.map(l=>`<option value="${l.id}" ${msgAdvFilters.teams.includes(l.id)?'selected':''}>${esc(l.name)}</option>`).join('')}</select></div>
+      <div><label>${T('full_export_from')}</label><input id="msgFFrom" type="date" value="${msgAdvFilters.dateFrom}" style="width:100%"></div>
+      <div><label>${T('full_export_to')}</label><input id="msgFTo" type="date" value="${msgAdvFilters.dateTo}" style="width:100%"></div>
+      <div><label>${T('msg_filter_read')}</label><select id="msgFRead" style="width:100%">
+        <option value="">${T('all_teams')}</option><option value="all_read" ${msgAdvFilters.readStatus==='all_read'?'selected':''}>${T('msg_filter_all_read')}</option><option value="has_unread" ${msgAdvFilters.readStatus==='has_unread'?'selected':''}>${T('msg_filter_has_unread')}</option>
+      </select></div>
+      <div><label>${T('msg_filter_priority')}</label><select id="msgFPriority" style="width:100%">
+        <option value="">${T('all_teams')}</option><option value="normal" ${msgAdvFilters.priority==='normal'?'selected':''}>${msgPriorityLabel('normal')}</option><option value="important" ${msgAdvFilters.priority==='important'?'selected':''}>${msgPriorityLabel('important')}</option><option value="urgent" ${msgAdvFilters.priority==='urgent'?'selected':''}>${msgPriorityLabel('urgent')}</option>
+      </select></div>
+      <div><label>${T('msg_filter_user_type')}</label><select id="msgFUserType" style="width:100%">
+        <option value="">${T('all_teams')}</option><option value="employee" ${msgAdvFilters.userType==='employee'?'selected':''}>${T('employee')}</option><option value="leader" ${msgAdvFilters.userType==='leader'?'selected':''}>${T('team_leader')}</option>
+      </select></div>
+    </div>`:''}
+    <p style="color:var(--muted);font-size:13px">${T('msg_results_count')}: ${tabSet.length}</p>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${tabSet.map(msgCard).join('') || `<p style="color:var(--muted)">${T('no_messages')}</p>`}
+    </div>
+  </div>`;
 }
+
+function renderTemplatesBox(templates){
+  return `<div class="card" style="margin-top:10px;background:rgba(255,255,255,.02)">
+    <h4 style="margin:0 0 8px">${T('msg_templates_title')}</h4>
+    ${templates.map(t=>`<div class="qopt" style="justify-content:space-between">
+      <span><b>${esc(t.subject)}</b> <small style="color:var(--muted)">${esc((t.body||'').slice(0,60))}</small></span>
+      <span style="display:flex;gap:6px">
+        <button class="btn sec" data-usetemplate="${t.id}" style="padding:3px 8px;font-size:12px">${T('msg_use_template')}</button>
+        <button class="btn danger" data-deltemplate="${t.id}" style="padding:3px 8px;font-size:12px">${T('delete_btn')}</button>
+      </span>
+    </div>`).join('') || `<p style="color:var(--muted);font-size:13px">${T('msg_no_templates')}</p>`}
+    <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px">
+      <label>${T('msg_template_new_subject')}</label><input id="tplSubject" style="width:100%">
+      <label>${T('msg_template_new_body')}</label><textarea id="tplBody" rows="3" style="width:100%"></textarea>
+      <button class="btn sec" id="saveTemplate" style="margin-top:6px;padding:5px 12px">${T('msg_save_template')}</button>
+    </div>
+  </div>`;
+}
+
+function renderComposeBox(emps,leaders,depts,exams,templates){
+  return `<div id="composeBox" style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px">
+    ${templates.length?`<div><label>${T('msg_use_template')}</label><select id="cTemplate" style="width:100%"><option value="">${T('none')}</option>${templates.map(t=>`<option value="${t.id}">${esc(t.subject)}</option>`).join('')}</select></div>`:''}
+    <div class="row">
+      <div><label>${T('msg_recipient_depts')}</label><div id="cDeptList" style="max-height:110px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px">
+        ${depts.map(d=>`<div class="qopt"><input type="checkbox" class="cDeptChk" value="${esc(d)}"><span>${esc(d)}</span></div>`).join('')||`<p style="color:var(--muted);margin:0;font-size:12px">${T('no_dept')}</p>`}
+      </div></div>
+      <div><label>${T('msg_recipient_teams')}</label><div id="cTeamList" style="max-height:110px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px">
+        ${leaders.map(l=>`<div class="qopt"><input type="checkbox" class="cTeamChk" value="${l.id}"><span>${esc(l.name)}</span></div>`).join('')||`<p style="color:var(--muted);margin:0;font-size:12px">${T('no_leaders_available')}</p>`}
+      </div></div>
+    </div>
+    ${isLeaderSession()?'':`<div style="margin:8px 0">
+      <label><input type="checkbox" id="cAllEmployees"> ${T('msg_target_all_employees')}</label>
+      <label style="margin-inline-start:14px"><input type="checkbox" id="cRoleLeader"> ${T('msg_target_all_leaders')}</label>
+    </div>`}
+    <div style="margin-top:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px">
+        <label style="margin:0;font-weight:600">${T('msg_recipient_individuals')}</label>
+        <div style="display:flex;gap:10px"><button type="button" id="cSelectAll" style="background:none;border:none;color:var(--brand);cursor:pointer;font-size:12px;padding:0">${T('select_all_shown')}</button>
+        <button type="button" id="cDeselectAll" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0">${T('deselect_all_shown')}</button></div>
+      </div>
+      <input id="cEmpSearch" placeholder="${T('search_emp_name_id')}" style="width:100%;margin-bottom:8px">
+      <div id="cEmpList" style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px"></div>
+    </div>
+    <div id="cPreviewBox" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:10px">
+      <div><label>${T('subject')}</label><input id="cSubject" style="width:100%"></div>
+      <div><label>${T('msg_filter_priority')}</label><select id="cPriority" style="width:100%"><option value="normal">${msgPriorityLabel('normal')}</option><option value="important">${msgPriorityLabel('important')}</option><option value="urgent">${msgPriorityLabel('urgent')}</option></select></div>
+    </div>
+    <label>${T('body')}</label><textarea id="cBody" rows="4" style="width:100%"></textarea>
+    <div class="row">
+      <div><label>${T('msg_related_exam')}</label><select id="cExam"><option value="">${T('none')}</option>${exams.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div>
+      <div><label><input type="checkbox" id="cReplyRequired"> ${T('msg_reply_required')}</label></div>
+    </div>
+    <div class="row">
+      <div><label>${T('msg_schedule_for')}</label><input id="cScheduleAt" type="datetime-local" style="width:100%"></div>
+    </div>
+    <p style="color:var(--muted);font-size:12px">${T('msg_schedule_note')}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <button class="btn sec" id="cSaveDraft" style="padding:6px 14px"><span class="btnSpin"></span><span id="cSaveDraftLabel">${T('msg_save_draft')}</span></button>
+      <button class="btn" id="cSendNow" style="padding:6px 14px"><span class="btnSpin"></span><span id="cSendNowLabel">${T('msg_send_now')}</span></button>
+    </div>
+    <p id="composeMsg" style="font-size:13px;margin-top:8px"></p>
+  </div>`;
+}
+let msgDetailOpenId=null;
 function attachMessages(){
   renderNotifBox();
-  document.getElementById('sendMsg').onclick=async ()=>{
-    const subject=document.getElementById('mSubject').value.trim();
-    const body=document.getElementById('mBody').value.trim();
-    if(!subject||!body){ alert('أدخل عنوان الرسالة ونصها.'); return; }
-    const toEmployeeId=document.getElementById('mTo').value;
-    const examId=document.getElementById('mExam').value;
-    const msg={toEmployeeId,examId:examId||null,subject,body,createdAt:Date.now(),seenBy:{},
-      fromId:state.session.role==='leader'?state.session.id:'admin'};
-    if(toEmployeeId==='team') msg.toTeamId=state.session.id;
-    await setDoc('messages',uid(),msg);
+  const bySelector=(sel,fn)=>{ const el=document.getElementById(sel); if(el) fn(el); };
+
+  bySelector('msgSearch', el=>{ el.oninput=()=>{ msgSearchText=el.value; state.view='messages'; routeRender(); }; });
+  document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>{ msgQuickFilter=b.dataset.quick; state.view='messages'; routeRender(); });
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ msgCenterTab=b.dataset.tab; msgComposeEditId=null; state.view='messages'; routeRender(); });
+  bySelector('msgToggleAdv', el=>el.onclick=()=>{ msgAdvOpen=!msgAdvOpen; state.view='messages'; routeRender(); });
+  bySelector('msgClearFilters', el=>el.onclick=()=>{
+    msgQuickFilter='all'; msgSearchText=''; msgAdvFilters={depts:[],teams:[],dateFrom:'',dateTo:'',readStatus:'',replyStatus:'',priority:'',userType:''};
     state.view='messages'; routeRender();
-  };
+  });
+  bySelector('msgFDept', el=>el.onchange=()=>{ msgAdvFilters.depts=[...el.selectedOptions].map(o=>o.value); state.view='messages'; routeRender(); });
+  bySelector('msgFTeam', el=>el.onchange=()=>{ msgAdvFilters.teams=[...el.selectedOptions].map(o=>o.value); state.view='messages'; routeRender(); });
+  bySelector('msgFFrom', el=>el.onchange=()=>{ msgAdvFilters.dateFrom=el.value; state.view='messages'; routeRender(); });
+  bySelector('msgFTo', el=>el.onchange=()=>{ msgAdvFilters.dateTo=el.value; state.view='messages'; routeRender(); });
+  bySelector('msgFRead', el=>el.onchange=()=>{ msgAdvFilters.readStatus=el.value; state.view='messages'; routeRender(); });
+  bySelector('msgFPriority', el=>el.onchange=()=>{ msgAdvFilters.priority=el.value; state.view='messages'; routeRender(); });
+  bySelector('msgFUserType', el=>el.onchange=()=>{ msgAdvFilters.userType=el.value; state.view='messages'; routeRender(); });
+
+  bySelector('msgToggleCompose', el=>el.onclick=()=>{ msgComposeOpen=!msgComposeOpen; if(!msgComposeOpen) msgComposeEditId=null; state.view='messages'; routeRender(); });
+  bySelector('msgToggleTemplates', el=>el.onclick=()=>{ msgTemplatesOpen=!msgTemplatesOpen; state.view='messages'; routeRender(); });
+
+  document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>{ msgDetailOpenId = msgDetailOpenId===b.dataset.detail? null : b.dataset.detail; state.view='messages'; routeRender(); });
+
   document.querySelectorAll('[data-delmsg]').forEach(b=>b.onclick=async()=>{
     if(!confirm(T('confirm_delete_msg'))) return;
     await delDoc('messages',b.dataset.delmsg);
     state.view='messages'; routeRender();
   });
-  document.querySelectorAll('[data-toggleseen]').forEach(b=>b.onclick=()=>{
-    const box=document.getElementById('seen-'+b.dataset.toggleseen);
-    box.style.display = box.style.display==='none'?'block':'none';
+  document.querySelectorAll('[data-archive]').forEach(b=>b.onclick=async()=>{
+    const ok=await updDoc('messages',b.dataset.archive,{['archivedBy.'+myIdForMsg()]:true},{silent:true});
+    if(ok) logActivity({type:'message.archive',targetId:b.dataset.archive,desc:['أرشفة مراسلة','Archive message']});
+    state.view='messages'; routeRender();
   });
+  document.querySelectorAll('[data-restore]').forEach(b=>b.onclick=async()=>{
+    const ok=await updDoc('messages',b.dataset.restore,{['archivedBy.'+myIdForMsg()]:false},{silent:true});
+    if(ok) logActivity({type:'message.restore',targetId:b.dataset.restore,desc:['استعادة مراسلة','Restore message']});
+    state.view='messages'; routeRender();
+  });
+  document.querySelectorAll('[data-star]').forEach(b=>b.onclick=async()=>{
+    const [allMsgs]=await Promise.all([listAll('messages')]);
+    const m=allMsgs.find(x=>x.id===b.dataset.star);
+    await setDoc('messages',b.dataset.star,{important: !(m&&m.important)},{silent:true});
+    state.view='messages'; routeRender();
+  });
+  document.querySelectorAll('[data-cancelsched]').forEach(b=>b.onclick=async()=>{
+    if(!confirm(T('msg_confirm_cancel_schedule'))) return;
+    const ok=await setDoc('messages',b.dataset.cancelsched,{status:'draft',scheduledFor:null},{silent:true});
+    if(ok) logActivity({type:'message.schedule_cancel',targetId:b.dataset.cancelsched,desc:['إلغاء رسالة مجدولة','Cancel scheduled message']});
+    state.view='messages'; routeRender();
+  });
+  document.querySelectorAll('[data-editmsg]').forEach(b=>b.onclick=()=>{
+    msgComposeEditId=b.dataset.editmsg; msgComposeOpen=true; state.view='messages'; routeRender();
+  });
+  document.querySelectorAll('[data-usetemplate]').forEach(b=>b.onclick=()=>{
+    msgComposeOpen=true; msgPendingTemplateId=b.dataset.usetemplate; state.view='messages'; routeRender();
+  });
+  document.querySelectorAll('[data-deltemplate]').forEach(b=>b.onclick=async()=>{
+    if(!confirm(T('confirm_delete_msg'))) return;
+    await delDoc('messages',b.dataset.deltemplate);
+    logActivity({type:'message.template_delete',targetId:b.dataset.deltemplate,desc:['حذف قالب رسالة','Delete message template']});
+    state.view='messages'; routeRender();
+  });
+  bySelector('saveTemplate', el=>el.onclick=async()=>{
+    const subject=document.getElementById('tplSubject').value.trim();
+    const body=document.getElementById('tplBody').value.trim();
+    if(!subject||!body) return alert(T('msg_need_subject_body'));
+    const id=uid();
+    const ok=await setDoc('messages',id,{status:'template',subject,body,fromId:myIdForMsg(),createdAt:Date.now()},{silent:true});
+    if(ok) logActivity({type:'message.template_save',targetId:id,targetName:subject,desc:['حفظ قالب رسالة: '+subject,'Save message template: '+subject]});
+    state.view='messages'; routeRender();
+  });
+  document.querySelectorAll('[data-resendunread]').forEach(b=>b.onclick=async()=>{
+    const allMsgs=await listAll('messages');
+    const m=allMsgs.find(x=>x.id===b.dataset.resendunread); if(!m) return;
+    const [emps,leaders]=await Promise.all([listAll('employees'),listAll('teamLeaders')]);
+    const unreadEmpIds = msgRecipientIds(m,emps).filter(id=>!seenAtOf(m,id));
+    const unreadLeaderIds = msgRecipientLeaderIds(m).filter(id=>!seenAtOf(m,id));
+    if(!unreadEmpIds.length && !unreadLeaderIds.length){ alert(T('msg_all_already_read')); return; }
+    const newId=uid();
+    const ok=await setDoc('messages',newId,{
+      subject:m.subject, body:m.body, priority:m.priority||'normal', replyRequired:!!m.replyRequired, examId:m.examId||null,
+      recipientIds:unreadEmpIds, recipientLeaderIds:unreadLeaderIds, status:'sent', createdAt:Date.now(), sentAt:Date.now(),
+      fromId:m.fromId, seenBy:{}, replies:[]
+    },{silent:true});
+    if(ok) logActivity({type:'message.send',targetId:newId,targetName:m.subject,
+      newValue:{recipientCount:unreadEmpIds.length+unreadLeaderIds.length,resendOf:m.id},
+      desc:['إعادة إرسال لمن لم يقرأ: '+(m.subject||''),'Resent to unread recipients: '+(m.subject||'')]});
+    state.view='messages'; routeRender();
+  });
+  document.querySelectorAll('[data-sendreply]').forEach(b=>b.onclick=async()=>{
+    const box=document.querySelector(`[data-replybox="${b.dataset.sendreply}"]`);
+    const text=box.value.trim(); if(!text) return;
+    const allMsgs=await listAll('messages');
+    const m=allMsgs.find(x=>x.id===b.dataset.sendreply); if(!m) return;
+    const me=state.session;
+    const reply={id:uid(), fromId: isLeaderSession()?me.id:'admin', fromName: isLeaderSession()?me.name:T('admin_label'), fromRole: isLeaderSession()?'leader':'admin', body:text, createdAt:Date.now()};
+    const ok=await setDoc('messages',m.id,{replies:[...msgReplies(m),reply]},{silent:true});
+    if(ok) logActivity({type:'message.reply',targetId:m.id,targetName:m.subject,desc:['الرد على رسالة: '+(m.subject||''),'Replied to message: '+(m.subject||'')]});
+    state.view='messages'; routeRender();
+  });
+
+  attachComposeBox();
+}
+function myIdForMsg(){ return isLeaderSession()? state.session.id : 'admin'; }
+let msgPendingTemplateId=null;
+function attachComposeBox(){
+  const box=document.getElementById('composeBox'); if(!box) return;
+  let allEmps=[], allLeaders=[];
+  const cSelectedDepts=new Set(), cSelectedTeams=new Set(), cSelectedEmps=new Set();
+  let cAllEmployees=false, cRoleLeader=false;
+
+  const cScopedEmps=()=>{
+    if(cAllEmployees) { const seen=new Set(),out=[]; allEmps.forEach(e=>{if(!seen.has(e.id)){seen.add(e.id);out.push(e);}}); return out; }
+    let list=[];
+    if(cSelectedDepts.size) list=list.concat(allEmps.filter(e=>cSelectedDepts.has(e.dept)));
+    if(cSelectedTeams.size) list=list.concat(allEmps.filter(e=>cSelectedTeams.has(e.teamLeaderId)));
+    cSelectedEmps.forEach(id=>{ const e=allEmps.find(x=>x.id===id); if(e) list.push(e); });
+    const seen=new Set(),out=[]; list.forEach(e=>{ if(!seen.has(e.id)){seen.add(e.id);out.push(e);} }); return out;
+  };
+  const renderCEmps=()=>{
+    const listEl=document.getElementById('cEmpList'); if(!listEl) return;
+    const searchVal=(document.getElementById('cEmpSearch')?.value||'').trim().toLowerCase();
+    const scoped=cScopedEmps();
+    const scopedIds=new Set(scoped.map(e=>e.id));
+    [...cSelectedEmps].forEach(id=>{ if(!scopedIds.has(id) && !cAllEmployees && !cSelectedDepts.size && !cSelectedTeams.size) cSelectedEmps.delete(id); });
+    const shown = searchVal? scoped.filter(e=>(e.name||'').toLowerCase().includes(searchVal)||String(e.empId||'').toLowerCase().includes(searchVal)) : scoped;
+    listEl.innerHTML = shown.map(e=>{
+      const ld=allLeaders.find(l=>l.id===e.teamLeaderId);
+      const checked = cSelectedEmps.has(e.id) || (cAllEmployees) || (cSelectedDepts.has(e.dept)) || (cSelectedTeams.has(e.teamLeaderId));
+      return `<div class="qopt"><input type="checkbox" class="cEmpChk" value="${e.id}" ${checked?'checked':''}><span>${esc(e.name)}${e.empId?' <small style="color:var(--muted)">#'+esc(e.empId)+'</small>':''} <small style="color:var(--muted)">(${esc(e.dept||T('no_dept'))}${ld?' - '+T('team_leader_label')+': '+esc(ld.name):''})</small></span></div>`;
+    }).join('') || `<p style="color:var(--muted);margin:0;font-size:12px">${T('no_messages')}</p>`;
+    listEl.querySelectorAll('.cEmpChk').forEach(chk=>{
+      chk.onchange=()=>{ if(chk.checked) cSelectedEmps.add(chk.value); else cSelectedEmps.delete(chk.value); renderPreview(); };
+    });
+    renderPreview();
+  };
+  const renderPreview=()=>{
+    const prev=document.getElementById('cPreviewBox'); if(!prev) return;
+    const checkedIds=new Set([...document.querySelectorAll('.cEmpChk:checked')].map(c=>c.value));
+    const finalEmps = allEmps.filter(e=>checkedIds.has(e.id));
+    const finalLeaders = cRoleLeader ? allLeaders : [];
+    const totalCount = finalEmps.length+finalLeaders.length;
+    prev.innerHTML = `<div class="qopt" style="background:rgba(255,255,255,.03);border-radius:8px;padding:8px;flex-direction:column;align-items:stretch">
+      <b style="font-size:13px">${T('msg_preview_title')} — ${T('msg_total_recipients')}: ${totalCount}</b>
+      <div style="max-height:140px;overflow-y:auto;margin-top:6px">
+        ${finalEmps.map(e=>`<div style="font-size:12px">${esc(e.name)}${e.empId?' #'+esc(e.empId):''} — ${esc(e.dept||'')}</div>`).join('')}
+        ${finalLeaders.map(l=>`<div style="font-size:12px">${esc(l.name)} (${T('team_leader_label')})</div>`).join('')}
+      </div>
+    </div>`;
+  };
+
+  Promise.all([listAll('employees'),listAll('teamLeaders'),listAll('messages')]).then(([e,l,msgs])=>{
+    // A leader session can only ever resolve recipients within their own team — enforced here on the real
+    // data used to build recipientIds, not only by which checkboxes happen to be rendered on screen.
+    allEmps = isLeaderSession() ? e.filter(x=>x.teamLeaderId===state.session.id) : e;
+    allLeaders = isLeaderSession() ? l.filter(x=>x.id===state.session.id) : l;
+    const editing = msgComposeEditId ? msgs.find(x=>x.id===msgComposeEditId) : null;
+    const templateToUse = msgPendingTemplateId ? msgs.find(x=>x.id===msgPendingTemplateId) : null;
+    if(editing){
+      (editing.targetDepts||[]).forEach(d=>cSelectedDepts.add(d));
+      (editing.targetTeams||[]).forEach(t=>cSelectedTeams.add(t));
+      (editing.recipientIds||[]).forEach(id=>cSelectedEmps.add(id));
+      cAllEmployees=!!editing.targetAll; cRoleLeader=(editing.targetRoles||[]).includes('leader');
+      document.getElementById('cSubject').value=editing.subject||'';
+      document.getElementById('cBody').value=editing.body||'';
+      if(document.getElementById('cPriority')) document.getElementById('cPriority').value=editing.priority||'normal';
+      if(document.getElementById('cReplyRequired')) document.getElementById('cReplyRequired').checked=!!editing.replyRequired;
+      if(document.getElementById('cExam')) document.getElementById('cExam').value=editing.examId||'';
+      if(editing.scheduledFor && document.getElementById('cScheduleAt')){
+        const d=new Date(editing.scheduledFor); document.getElementById('cScheduleAt').value=d.toISOString().slice(0,16);
+      }
+    } else if(templateToUse){
+      document.getElementById('cSubject').value=templateToUse.subject||'';
+      document.getElementById('cBody').value=templateToUse.body||'';
+      msgPendingTemplateId=null;
+    }
+    document.querySelectorAll('.cDeptChk').forEach(chk=>{ chk.checked=cSelectedDepts.has(chk.value); chk.onchange=()=>{ if(chk.checked) cSelectedDepts.add(chk.value); else cSelectedDepts.delete(chk.value); renderCEmps(); }; });
+    document.querySelectorAll('.cTeamChk').forEach(chk=>{ chk.checked=cSelectedTeams.has(chk.value); chk.onchange=()=>{ if(chk.checked) cSelectedTeams.add(chk.value); else cSelectedTeams.delete(chk.value); renderCEmps(); }; });
+    const allEmpChk=document.getElementById('cAllEmployees'); if(allEmpChk){ allEmpChk.checked=cAllEmployees; allEmpChk.onchange=()=>{ cAllEmployees=allEmpChk.checked; renderCEmps(); }; }
+    const roleLeaderChk=document.getElementById('cRoleLeader'); if(roleLeaderChk){ roleLeaderChk.checked=cRoleLeader; roleLeaderChk.onchange=()=>{ cRoleLeader=roleLeaderChk.checked; renderPreview(); }; }
+    const searchEl=document.getElementById('cEmpSearch'); if(searchEl) searchEl.oninput=()=>renderCEmps();
+    const selAllBtn=document.getElementById('cSelectAll'); if(selAllBtn) selAllBtn.onclick=()=>{ document.querySelectorAll('.cEmpChk').forEach(c=>{c.checked=true;cSelectedEmps.add(c.value);}); renderPreview(); };
+    const deselAllBtn=document.getElementById('cDeselectAll'); if(deselAllBtn) deselAllBtn.onclick=()=>{ document.querySelectorAll('.cEmpChk').forEach(c=>{c.checked=false;cSelectedEmps.delete(c.value);}); renderPreview(); };
+    const tplSelect=document.getElementById('cTemplate'); if(tplSelect) tplSelect.onchange=()=>{
+      const t=msgs.find(x=>x.id===tplSelect.value); if(t){ document.getElementById('cSubject').value=t.subject||''; document.getElementById('cBody').value=t.body||''; }
+    };
+    renderCEmps();
+
+    const gatherComposeData = (status) => {
+      const subject=document.getElementById('cSubject').value.trim();
+      const body=document.getElementById('cBody').value.trim();
+      const priority=document.getElementById('cPriority')?document.getElementById('cPriority').value:'normal';
+      const replyRequired=document.getElementById('cReplyRequired')?document.getElementById('cReplyRequired').checked:false;
+      const examId=document.getElementById('cExam')?document.getElementById('cExam').value:'';
+      const scheduleAt=document.getElementById('cScheduleAt')?document.getElementById('cScheduleAt').value:'';
+      const allowedIds=new Set(allEmps.map(e=>e.id));
+      const checkedEmpIds=[...document.querySelectorAll('.cEmpChk:checked')].map(c=>c.value).filter(id=>allowedIds.has(id));
+      const recipientLeaderIds = cRoleLeader ? allLeaders.map(l=>l.id) : [];
+      return { subject, body, priority, replyRequired, examId: examId||null, scheduleAt,
+        targetDepts:[...cSelectedDepts], targetTeams:[...cSelectedTeams], targetAll:cAllEmployees, targetRoles:cRoleLeader?['leader']:[],
+        recipientIds:checkedEmpIds, recipientLeaderIds, totalRecipients:checkedEmpIds.length+recipientLeaderIds.length };
+    };
+
+    const msgEl=document.getElementById('composeMsg');
+    let composeBusy=false;
+    bySelectorInner('cSaveDraft', async (btn,label)=>{
+      if(composeBusy) return; composeBusy=true;
+      const prevL=label.textContent; btn.disabled=true; btn.classList.add('loading'); label.textContent=T('msg_saving');
+      try{
+        const d=gatherComposeData('draft');
+        if(!d.subject){ msgEl.style.color='var(--bad)'; msgEl.textContent=T('msg_need_subject_body'); return; }
+        const id=msgComposeEditId||uid();
+        const ok=await setDoc('messages',id,{subject:d.subject,body:d.body,priority:d.priority,replyRequired:d.replyRequired,examId:d.examId,
+          targetDepts:d.targetDepts,targetTeams:d.targetTeams,targetAll:d.targetAll,targetRoles:d.targetRoles,
+          recipientIds:d.recipientIds,recipientLeaderIds:d.recipientLeaderIds,status:'draft',fromId:myIdForMsg(),createdAt:Date.now(),seenBy:{},replies:[]},{silent:true});
+        if(ok){ logActivity({type:'message.draft_save',targetId:id,targetName:d.subject,desc:['حفظ مسودة: '+d.subject,'Save draft: '+d.subject]});
+          msgEl.style.color='var(--ok)'; msgEl.textContent=T('msg_draft_saved'); msgComposeEditId=id; }
+        else { msgEl.style.color='var(--bad)'; msgEl.textContent=T('export_error_msg'); }
+      } finally { composeBusy=false; btn.disabled=false; btn.classList.remove('loading'); label.textContent=prevL; }
+    });
+    bySelectorInner('cSendNow', async (btn,label)=>{
+      if(composeBusy) return; composeBusy=true;
+      const prevL=label.textContent; btn.disabled=true; btn.classList.add('loading'); label.textContent=T('msg_sending');
+      try{
+        const d=gatherComposeData('sent');
+        if(!d.subject||!d.body){ msgEl.style.color='var(--bad)'; msgEl.textContent=T('msg_need_subject_body'); return; }
+        if(!d.totalRecipients){ msgEl.style.color='var(--bad)'; msgEl.textContent=T('msg_need_recipients'); return; }
+        const id=msgComposeEditId||uid();
+        const isScheduled = !!d.scheduleAt;
+        const scheduledFor = isScheduled ? new Date(d.scheduleAt).getTime() : null;
+        const payload={subject:d.subject,body:d.body,priority:d.priority,replyRequired:d.replyRequired,examId:d.examId,
+          targetDepts:d.targetDepts,targetTeams:d.targetTeams,targetAll:d.targetAll,targetRoles:d.targetRoles,
+          recipientIds:d.recipientIds,recipientLeaderIds:d.recipientLeaderIds,
+          fromId:myIdForMsg(), seenBy:{}, replies:[]};
+        if(isScheduled){ payload.status='scheduled'; payload.scheduledFor=scheduledFor; payload.createdAt=Date.now(); }
+        else { payload.status='sent'; payload.createdAt=Date.now(); payload.sentAt=Date.now(); }
+        const ok=await setDoc('messages',id,payload,{silent:true});
+        if(ok){
+          logActivity({type: isScheduled?'message.schedule':'message.send', targetId:id, targetName:d.subject, examIds:d.examId?[d.examId]:[],
+            newValue:{recipientCount:d.totalRecipients, scheduledFor}, desc:[(isScheduled?'جدولة رسالة: ':'إرسال رسالة: ')+d.subject,(isScheduled?'Scheduled message: ':'Sent message: ')+d.subject]});
+          msgEl.style.color='var(--ok)'; msgEl.textContent = isScheduled? T('msg_scheduled_ok') : T('msg_sent_ok');
+          msgComposeOpen=false; msgComposeEditId=null;
+          state.view='messages'; routeRender();
+        } else {
+          logActivity({type:'message.send_fail',targetId:id,targetName:d.subject,status:'failed',desc:['فشل إرسال رسالة: '+d.subject,'Message send failed: '+d.subject]});
+          msgEl.style.color='var(--bad)'; msgEl.textContent=T('export_error_msg');
+        }
+      } finally { composeBusy=false; btn.disabled=false; btn.classList.remove('loading'); label.textContent=prevL; }
+    });
+  });
+  function bySelectorInner(id,fn){ const btn=document.getElementById(id); if(!btn) return; const label=document.getElementById(id+'Label'); btn.onclick=()=>fn(btn,label||btn); }
 }
 
 // ---------- ADMIN: question suggestions ----------
@@ -4111,20 +4686,37 @@ async function empMessagesView(){
   const s=state.session;
   const [messages,allEmps]=await Promise.all([listAll('messages'),listAll('employees')]);
   const meNow=allEmps.find(e=>e.id===s.id)||s;
-  const mine=messages.filter(m=>!deletedByOf(m,s.id) && (m.toEmployeeId===s.id||m.toEmployeeId==='all'||(m.toEmployeeId==='team'&&m.toTeamId&&m.toTeamId===meNow.teamLeaderId))).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  // msgRecipientIds() understands BOTH the old single-recipient format (toEmployeeId: id|'all'|'team') and the
+  // new multi-method targeting (recipientIds) — so old messages keep showing up exactly as before.
+  const mine=messages.filter(m=>msgStatus(m)==='sent' && !deletedByOf(m,s.id) && msgRecipientIds(m,allEmps).includes(s.id))
+    .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   const html=mine.map(m=>{
     const seenAt=seenAtOf(m,s.id);
-    return `<div class="card">
+    const myReplies = msgReplies(m);
+    return `<div class="card" style="border-inline-start:4px solid var(--${msgPriorityCls(m.priority)})">
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap">
-        <strong>${m.subject}</strong>
+        <strong>${esc(m.subject)}</strong>
         <small style="color:var(--muted)">${m.createdAt?new Date(m.createdAt).toLocaleString('ar-EG'):''}</small>
       </div>
-      <p style="margin:8px 0">${m.body}</p>
+      <p style="font-size:12px;color:var(--muted);margin:4px 0">
+        <span class="badge ${msgPriorityCls(m.priority)}">${msgPriorityLabel(m.priority)}</span>
+        ${m.replyRequired?`<span class="badge ${myReplies.some(r=>r.fromId===s.id)?'ok':'warn'}">${myReplies.some(r=>r.fromId===s.id)?T('msg_replied'):T('msg_awaiting_reply')}</span>`:''}
+      </p>
+      <p style="margin:8px 0;white-space:pre-wrap">${esc(m.body)}</p>
       ${seenAt? `<button class="btn" disabled style="padding:5px 12px;background:var(--ok);opacity:1;cursor:default">✓ رأيته — ${new Date(seenAt).toLocaleString('ar-EG')}</button>` : `<button class="btn sec" data-seen="${m.id}" style="padding:5px 12px">رأيته</button>`}
       <button class="btn danger" data-delmymsg="${m.id}" style="padding:5px 12px">${T('delete_btn')}</button>
+      <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px">
+        <b style="font-size:12px">${T('msg_replies_title')} (${myReplies.length})</b>
+        ${myReplies.map(r=>`<div style="margin-top:6px;padding:6px;background:rgba(255,255,255,.03);border-radius:6px">
+          <div style="display:flex;justify-content:space-between"><b style="font-size:12px">${esc(r.fromName||'')}</b><small style="color:var(--muted)">${r.createdAt?new Date(r.createdAt).toLocaleString('ar-EG'):''}</small></div>
+          <p style="margin:4px 0;font-size:13px">${esc(r.body||'')}</p>
+        </div>`).join('') || `<p style="color:var(--muted);font-size:12px">${T('msg_no_replies')}</p>`}
+        <textarea data-empreplybox="${m.id}" rows="2" style="width:100%;margin-top:6px" placeholder="${T('msg_reply_placeholder')}"></textarea>
+        <button class="btn" data-empsendreply="${m.id}" style="padding:4px 10px;margin-top:4px">${T('msg_send_reply')}</button>
+      </div>
     </div>`;
   }).join('');
-  return `<h1>${T('messages_title')}</h1>${html || '<p style="color:var(--muted)">لا توجد رسائل لك حتى الآن.</p>'}`;
+  return `<h1>${T('messages_title')}</h1>${html || '<p style="color:var(--muted)">'+T('no_messages')+'</p>'}`;
 }
 function attachEmpMessages(){
   document.querySelectorAll('[data-delmymsg]').forEach(b=>b.onclick=async()=>{
@@ -4133,11 +4725,23 @@ function attachEmpMessages(){
     await refreshEmpMsgBadge();
     state.view='emp-messages'; routeRender();
   });
+  document.querySelectorAll('[data-empsendreply]').forEach(b=>b.onclick=async()=>{
+    const box=document.querySelector(`[data-empreplybox="${b.dataset.empsendreply}"]`);
+    const text=box.value.trim(); if(!text) return;
+    const s=state.session, mid=b.dataset.empsendreply;
+    let m=null; try{ const d=await db.collection('messages').doc(mid).get(); m=d.exists?{id:mid,...d.data()}:null; }catch(e){}
+    if(!m) return;
+    const reply={id:uid(), fromId:s.id, fromName:s.name, fromRole:'employee', body:text, createdAt:Date.now()};
+    const ok=await updDoc('messages',mid,{replies:[...msgReplies(m),reply]});
+    if(ok) logActivity({type:'message.reply',targetId:mid,targetName:m.subject,desc:['الرد على رسالة: '+(m.subject||''),'Replied to message: '+(m.subject||'')]});
+    state.view='emp-messages'; routeRender();
+  });
   document.querySelectorAll('[data-seen]').forEach(b=>b.onclick=async()=>{
     const s=state.session, empId=s.id, mid=b.dataset.seen;
     b.disabled=true; b.className='btn'; b.style.background='var(--ok)'; b.style.color='#fff'; b.style.opacity='1'; b.textContent='✓ رأيته';
     let m=null; try{ const d=await db.collection('messages').doc(mid).get(); m=d.exists?d.data():null; }catch(e){}
     await updDoc('messages',mid,{['seenBy.'+empId]:Date.now()});
+    logActivity({type:'message.read',targetId:mid,targetName:(m&&m.subject)||'',desc:['قراءة رسالة: '+((m&&m.subject)||''),'Message read: '+((m&&m.subject)||'')]});
     await setDoc('notifications',uid(),{type:'message_seen',toId:(m&&m.fromId)||'admin',employeeId:empId,employeeName:s.name,
       messageId:mid,subject:(m&&m.subject)||'',createdAt:Date.now(),read:false});
     await refreshEmpMsgBadge();
