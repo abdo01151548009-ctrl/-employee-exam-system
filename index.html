@@ -1710,9 +1710,14 @@ async function routeRender(){
     else { main.innerHTML=await KnowledgeHub.knowledgeSearchView(); KnowledgeHub.attachKnowledgeSearch(); }
   }
   else if(v==='knowledge-admin'){
+    try{eesExpose();}catch(e){}
     if(!window.KnowledgeHub){ main.innerHTML='<div class="card"><p style="color:var(--bad)">Knowledge Hub script failed to load.</p></div>'; }
-    else if(!(KnowledgeHub.canEdit())){ alDenied('knowledge-admin'); main.innerHTML='<p style="color:var(--muted)">'+T('unauthorized')+'</p>'; }
-    else { main.innerHTML=await KnowledgeHub.knowledgeAdminView(); KnowledgeHub.attachKnowledgeAdmin(); }
+    else {
+      const sess=state.session||{};
+      const allow = sess.role==='admin' || sess.role==='leader' || (typeof KnowledgeHub.canEdit==='function' && KnowledgeHub.canEdit());
+      if(!allow){ alDenied('knowledge-admin'); main.innerHTML='<p style="color:var(--muted)">'+T('unauthorized')+'</p>'; }
+      else { main.innerHTML=await KnowledgeHub.knowledgeAdminView(); KnowledgeHub.attachKnowledgeAdmin(); }
+    }
   }
   else if(v==='take-exam'){ main.innerHTML=await takeExamView(); attachTakeExam(); }
   else if(state.session && state.session.role==='leader'){ alDenied(v); state.view='reports'; main.innerHTML=await reportsView(); attachReports(); }
@@ -5410,9 +5415,29 @@ async function finishExam(){
     _khRoleCache = { id: s.id, role: fallback, t: Date.now() };
     return fallback;
   }
-  function canEdit() { const r = khRole(); return r === 'kh_admin' || r === 'kh_editor'; }
-  function canImport() { return khRole() === 'kh_admin' || (khRole() === 'kh_editor' && !!(eesState().session && eesState().session.khCanImport)); }
-  function canAdmin() { return khRole() === 'kh_admin'; }
+      function canEdit() {
+    try { if (typeof global.eesExpose === 'function') global.eesExpose(); } catch (e) {}
+    const st = eesState();
+    const s = st && st.session;
+    if (s && (s.role === 'admin' || s.role === 'leader')) return true;
+    const r = khRole();
+    return r === 'kh_admin' || r === 'kh_editor';
+  }
+  function canImport() {
+    try { if (typeof global.eesExpose === 'function') global.eesExpose(); } catch (e) {}
+    const st = eesState();
+    const s = st && st.session;
+    if (s && s.role === 'admin') return true;
+    if (s && s.role === 'leader' && s.khCanImport) return true;
+    return khRole() === 'kh_admin' || (khRole() === 'kh_editor' && !!(s && s.khCanImport));
+  }
+  function canAdmin() {
+    try { if (typeof global.eesExpose === 'function') global.eesExpose(); } catch (e) {}
+    const st = eesState();
+    const s = st && st.session;
+    if (s && s.role === 'admin') return true;
+    return khRole() === 'kh_admin';
+  }
 
   // --- Arabic normalize ---
   function stripTashkeel(s) {
