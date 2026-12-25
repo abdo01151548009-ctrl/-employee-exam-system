@@ -323,6 +323,17 @@ body{background:var(--bg)}
   .kh-search-card .kh-search-row .btn{width:100%}
 }
 
+/* ===== Fix: .kg4 and .gr are re-declared above (desktop column counts) AFTER the responsive
+   breakpoints, which cancels the mobile collapse. Re-assert the breakpoints here, last in the
+   cascade, so the dashboard grids always shrink correctly on tablets/phones. ===== */
+@media (max-width:1024px){
+  .kg4{grid-template-columns:repeat(2,1fr)}
+  .gr{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  .gr,.kg4{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
