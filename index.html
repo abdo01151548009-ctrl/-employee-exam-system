@@ -937,6 +937,18 @@ const DICT={
   }
 };
 function T(key){ return (DICT[lang] && DICT[lang][key]) || (DICT.ar[key]) || key; }
+
+function eesExpose(){
+  try{
+    window.state = state;
+    window.db = db;
+    window.lang = lang;
+    window.uid = uid;
+    window.T = T;
+    window.routeRender = routeRender;
+  }catch(e){ console.warn('eesExpose', e); }
+}
+
 function applyLangToDocument(){
   document.documentElement.lang = lang;
   document.documentElement.dir = lang==='ar' ? 'rtl' : 'ltr';
@@ -1421,6 +1433,7 @@ function filterResultsForLeader(results,emps,exams){
 }
 
 function render(){
+  try{eesExpose();}catch(e){}
   const root=document.getElementById('root');
   if(!state.session){ root.innerHTML=loginView(); attachLogin(); stopEmpMsgListener(); return; }
   root.innerHTML = shell();
@@ -1665,6 +1678,7 @@ async function restoreSession(){
   }catch(e){ console.error(e); }
 }
 async function routeRender(){
+  try{eesExpose();}catch(e){}
   saveSession();
   const main=document.getElementById('main');
   main.innerHTML='<p style="color:var(--muted)">'+T('loading')+'</p>';
@@ -5323,7 +5337,7 @@ async function finishExam(){
 }
 
 // ---------- boot ----------
-(async function(){ applyLangToDocument(); await initCaps(); await restoreSession(); render(); })();
+(async function(){ applyLangToDocument(); await initCaps(); try{eesExpose();}catch(e){} await restoreSession(); try{eesExpose();}catch(e){} render(); })();
 </script>
 
 
@@ -5349,10 +5363,28 @@ async function finishExam(){
     KH.recentSearches = JSON.parse(localStorage.getItem('kh_recent') || '[]');
   } catch (e) { KH.recentSearches = []; }
 
+  function eesState() {
+    if (typeof global.state !== 'undefined' && global.state) return global.state;
+    try { if (typeof state !== 'undefined' && state) return state; } catch (e) {}
+    return null;
+  }
+  function eesDb() {
+    if (global.db) return global.db;
+    try { if (typeof db !== 'undefined' && db) return db; } catch (e) {}
+    return null;
+  }
+  function eesLang() {
+    if (global.lang === 'ar' || global.lang === 'en') return global.lang;
+    try { if (typeof lang !== 'undefined' && (lang === 'ar' || lang === 'en')) return lang; } catch (e) {}
+    return 'ar';
+  }
+
+
   // Cached per session id
   let _khRoleCache = { id: null, role: null, t: 0 };
   function khRole() {
-    const s = global.state && global.state.session;
+    const st = eesState();
+    const s = st && st.session;
     if (!s) return 'none';
     if (s.role === 'admin') return 'kh_admin';
     if (s.knowledgeRole) return s.knowledgeRole;
@@ -5363,10 +5395,11 @@ async function finishExam(){
     return s.role === 'leader' ? 'kh_editor' : 'kh_viewer';
   }
   async function refreshKhRole() {
-    const s = global.state && global.state.session;
+    const st = eesState();
+    const s = st && st.session;
     if (!s || !global.db || s.role === 'admin') return khRole();
     try {
-      const d = await global.db.collection('knowledge_permissions').doc(s.id).get();
+      const d = await eesDb().collection('knowledge_permissions').doc(s.id).get();
       if (d.exists && d.data().knowledgeRole) {
         s.knowledgeRole = d.data().knowledgeRole;
         _khRoleCache = { id: s.id, role: s.knowledgeRole, t: Date.now() };
@@ -5378,7 +5411,7 @@ async function finishExam(){
     return fallback;
   }
   function canEdit() { const r = khRole(); return r === 'kh_admin' || r === 'kh_editor'; }
-  function canImport() { return khRole() === 'kh_admin' || (khRole() === 'kh_editor' && !!(global.state.session && global.state.session.khCanImport)); }
+  function canImport() { return khRole() === 'kh_admin' || (khRole() === 'kh_editor' && !!(eesState().session && eesState().session.khCanImport)); }
   function canAdmin() { return khRole() === 'kh_admin'; }
 
   // --- Arabic normalize ---
@@ -5475,7 +5508,7 @@ async function finishExam(){
     if (!force && KH.cache.records && Date.now() - KH.cache.loadedAt < 60000) {
       return KH.cache;
     }
-    const db = global.db;
+    const db = eesDb();
     if (!db) {
       const seed = await loadSeedIntoMemory();
       if (seed) {
@@ -5568,10 +5601,10 @@ async function finishExam(){
   }
 
   async function audit(action, target, detail) {
-    if (!global.db) return;
+    if (!eesDb()) return;
     try {
-      const s = global.state.session || {};
-      await global.db.collection('knowledge_audit_logs').doc(global.uid ? global.uid() : String(Date.now())).set({
+      const s = eesState().session || {};
+      await eesDb().collection('knowledge_audit_logs').doc(global.uid ? global.uid() : String(Date.now())).set({
         action, target: target || '', detail: detail || '',
         byId: s.id || 'admin', byName: s.name || s.role || '', byRole: s.role || '',
         at: Date.now()
@@ -5585,11 +5618,11 @@ async function finishExam(){
     let written = 0;
     const chunk = 400;
     for (let i = 0; i < docs.length; i += chunk) {
-      const batch = global.db.batch();
+      const batch = eesDb().batch();
       const part = docs.slice(i, i + chunk);
       part.forEach(d => {
-        const id = d.id || (global.uid && global.uid()) || String(Date.now()) + Math.random();
-        const ref = global.db.collection(collectionName).doc(id);
+        const id = d.id || ((typeof global.uid === "function" ? global.uid() : (typeof uid === "function" ? uid() : ("id_" + Date.now())))) || String(Date.now()) + Math.random();
+        const ref = eesDb().collection(collectionName).doc(id);
         const { id: _drop, ...rest } = d;
         batch.set(ref, rest, { merge: true });
       });
@@ -5914,7 +5947,7 @@ async function finishExam(){
         const n = await importSeedJson('knowledge_seed.json');
         alert((langIsAr() ? 'تم استيراد ' : 'Imported ') + n);
         KH.cache.loadedAt = 0;
-        if (global.routeRender) global.routeRender();
+        if (typeof global.routeRender === "function") global.routeRender(); else if (typeof routeRender === "function") routeRender();
       } catch (e) {
         alert((langIsAr() ? 'فشل: تأكد أن knowledge_seed.json بجانب index.html — ' : 'Failed: ensure knowledge_seed.json is next to index.html — ') + (e.message || e));
       } finally { seedBtn.disabled = false; }
@@ -5988,13 +6021,13 @@ async function finishExam(){
           const id = b.getAttribute('data-kh-save');
           const title = (document.querySelector(`[data-kh-etitle="${id}"]`) || {}).value || '';
           const body = (document.querySelector(`[data-kh-ebody="${id}"]`) || {}).value || '';
-          if (!global.db) return alert('No DB');
+          if (!eesDb()) return alert('No DB');
           b.disabled = true;
           try {
-            await global.db.collection('knowledge_records').doc(id).set({
+            await eesDb().collection('knowledge_records').doc(id).set({
               title, body, searchText: normalizeAr(title + ' ' + body),
               updatedAt: Date.now(),
-              updatedBy: (global.state.session && (global.state.session.name || global.state.session.id)) || ''
+              updatedBy: (eesState().session && (eesState().session.name || eesState().session.id)) || ''
             }, { merge: true });
             await audit('record.update', id, title.slice(0, 80));
             KH.cache.loadedAt = 0;
@@ -6011,7 +6044,7 @@ async function finishExam(){
         b.onclick = async () => {
           if (!confirm(langIsAr() ? 'حذف هذا السجل؟' : 'Delete this record?')) return;
           const id = b.getAttribute('data-kh-del');
-          await global.db.collection('knowledge_records').doc(id).delete();
+          await eesDb().collection('knowledge_records').doc(id).delete();
           await audit('record.delete', id, '');
           KH.cache.loadedAt = 0;
           await loadAll(true);
@@ -6041,7 +6074,7 @@ async function finishExam(){
       const title = prompt(langIsAr() ? 'عنوان السجل:' : 'Record title:');
       if (title == null) return;
       const body = prompt(langIsAr() ? 'نص الإجراء / المحتوى:' : 'Body / procedure text:') || '';
-      const id = (global.uid && global.uid()) || ('kh_new_' + Date.now());
+      const id = ((typeof global.uid === "function" ? global.uid() : (typeof uid === "function" ? uid() : ("id_" + Date.now())))) || ('kh_new_' + Date.now());
       const rec = {
         sheetId: defaultSheet.id,
         sheetName: defaultSheet.name || defaultSheet.id,
@@ -6053,9 +6086,9 @@ async function finishExam(){
         sourceFile: 'manual',
         importedAt: Date.now(),
         updatedAt: Date.now(),
-        updatedBy: (global.state.session && (global.state.session.name || global.state.session.id)) || ''
+        updatedBy: (eesState().session && (eesState().session.name || eesState().session.id)) || ''
       };
-      await global.db.collection('knowledge_records').doc(id).set(rec);
+      await eesDb().collection('knowledge_records').doc(id).set(rec);
       await audit('record.create', id, rec.title);
       KH.cache.loadedAt = 0;
       await loadAll(true);
@@ -6071,19 +6104,19 @@ async function finishExam(){
       const aliases = ((document.getElementById('khSynAliases') || {}).value || '').split(/[,،]/).map(x => x.trim()).filter(Boolean);
       if (!term) return;
       const id = 'syn_' + normalizeAr(term).replace(/\s+/g, '_');
-      await global.db.collection('knowledge_synonyms').doc(id).set({ term, aliases, updatedAt: Date.now() }, { merge: true });
+      await eesDb().collection('knowledge_synonyms').doc(id).set({ term, aliases, updatedAt: Date.now() }, { merge: true });
       await audit('synonym.upsert', id, term);
       KH.cache.loadedAt = 0;
-      global.state.view = 'knowledge-admin';
-      if (global.routeRender) global.routeRender();
+      eesState().view = 'knowledge-admin';
+      if (typeof global.routeRender === "function") global.routeRender(); else if (typeof routeRender === "function") routeRender();
     };
     document.querySelectorAll('[data-kh-delsyn]').forEach(b => {
       b.onclick = async () => {
         if (!confirm(langIsAr() ? 'حذف المرادف؟' : 'Delete synonym?')) return;
         const id = b.getAttribute('data-kh-delsyn');
-        try { await global.db.collection('knowledge_synonyms').doc(id).delete(); } catch (e) {}
+        try { await eesDb().collection('knowledge_synonyms').doc(id).delete(); } catch (e) {}
         KH.cache.loadedAt = 0;
-        if (global.routeRender) global.routeRender();
+        if (typeof global.routeRender === "function") global.routeRender(); else if (typeof routeRender === "function") routeRender();
       };
     });
 
@@ -6130,27 +6163,27 @@ async function finishExam(){
     if (wipe) wipe.onclick = async () => {
       if (!confirm(langIsAr() ? 'تأكيد أول: حذف كل سجلات المعرفة؟' : 'First confirm: delete ALL knowledge records?')) return;
       if (!confirm(langIsAr() ? 'تأكيد ثانٍ ونهائي: لا يمكن التراجع.' : 'Final confirm: this cannot be undone.')) return;
-      const snap = await global.db.collection('knowledge_records').get();
-      let batch = global.db.batch(); let n = 0;
+      const snap = await eesDb().collection('knowledge_records').get();
+      let batch = eesDb().batch(); let n = 0;
       for (const d of snap.docs) {
         batch.delete(d.ref); n++;
-        if (n % 400 === 0) { await batch.commit(); batch = global.db.batch(); }
+        if (n % 400 === 0) { await batch.commit(); batch = eesDb().batch(); }
       }
       await batch.commit();
-      const sh = await global.db.collection('knowledge_sheets').get();
-      batch = global.db.batch();
+      const sh = await eesDb().collection('knowledge_sheets').get();
+      batch = eesDb().batch();
       sh.docs.forEach(d => batch.delete(d.ref));
       await batch.commit();
       await audit('records.wipe', 'all', String(n));
       KH.cache.loadedAt = 0;
       alert(langIsAr() ? 'تم الحذف: ' + n : 'Deleted: ' + n);
-      if (global.routeRender) global.routeRender();
+      if (typeof global.routeRender === "function") global.routeRender(); else if (typeof routeRender === "function") routeRender();
     };
 
     // Audit log (admin)
     const auditBox = document.getElementById('khAuditBox');
-    if (auditBox && global.db) {
-      global.db.collection('knowledge_audit_logs').orderBy('at', 'desc').limit(30).get()
+    if (auditBox && eesDb()) {
+      eesDb().collection('knowledge_audit_logs').orderBy('at', 'desc').limit(30).get()
         .then(snap => {
           if (snap.empty) { auditBox.innerHTML = '<p class="fnote">' + (langIsAr() ? 'لا توجد عمليات بعد' : 'No entries yet') + '</p>'; return; }
           auditBox.innerHTML = '<div class="table-wrap"><table><tr><th>' + (langIsAr() ? 'الوقت' : 'When') + '</th><th>' + (langIsAr() ? 'العملية' : 'Action') + '</th><th>' + (langIsAr() ? 'بواسطة' : 'By') + '</th><th>' + (langIsAr() ? 'تفاصيل' : 'Detail') + '</th></tr>' +
@@ -6223,12 +6256,12 @@ async function finishExam(){
     status.textContent = langIsAr() ? 'جارٍ الاستيراد…' : 'Importing…';
     try {
       let total = 0;
-      const importId = (global.uid && global.uid()) || ('imp_' + Date.now());
+      const importId = ((typeof global.uid === "function" ? global.uid() : (typeof uid === "function" ? uid() : ("id_" + Date.now())))) || ('imp_' + Date.now());
       for (const sh of selected) {
         const parsed = parseSheetRows(sh.name, sh.raw);
-        if (replace && global.db) {
-          const existing = await global.db.collection('knowledge_records').where('sheetId', '==', parsed.sheetId).get();
-          let batch = global.db.batch(); let n = 0;
+        if (replace && eesDb()) {
+          const existing = await eesDb().collection('knowledge_records').where('sheetId', '==', parsed.sheetId).get();
+          let batch = eesDb().batch(); let n = 0;
           existing.docs.forEach(d => {
             batch.delete(d.ref); n++;
             if (n % 400 === 0) { /* commit in chunks */ }
@@ -6236,14 +6269,14 @@ async function finishExam(){
           // chunked delete
           const docs = existing.docs;
           for (let i = 0; i < docs.length; i += 400) {
-            batch = global.db.batch();
+            batch = eesDb().batch();
             docs.slice(i, i + 400).forEach(d => batch.delete(d.ref));
             await batch.commit();
           }
         }
         parsed.records.forEach(r => { r.importId = importId; r.importedAt = Date.now(); });
         await batchWrite('knowledge_records', parsed.records);
-        await global.db.collection('knowledge_sheets').doc(parsed.sheetId).set({
+        await eesDb().collection('knowledge_sheets').doc(parsed.sheetId).set({
           name: sh.name.trim(),
           recordCount: parsed.records.length,
           updatedAt: Date.now(),
@@ -6252,7 +6285,7 @@ async function finishExam(){
         total += parsed.records.length;
       }
       // seed synonyms if empty
-      const synSnap = await global.db.collection('knowledge_synonyms').limit(1).get();
+      const synSnap = await eesDb().collection('knowledge_synonyms').limit(1).get();
       if (synSnap.empty) {
         await batchWrite('knowledge_synonyms', defaultSynonyms().map(s => ({
           id: 'syn_' + normalizeAr(s.term).replace(/\s+/g, '_'),
@@ -6260,20 +6293,20 @@ async function finishExam(){
           aliases: s.aliases
         })));
       }
-      await global.db.collection('knowledge_imports').doc(importId).set({
+      await eesDb().collection('knowledge_imports').doc(importId).set({
         fileName: KH._lastFileName || '',
         sheetNames: selected.map(s => s.name),
         rowCounts: selected.map(s => s.rows),
         totalRecords: total,
         replace,
         at: Date.now(),
-        by: (global.state.session && (global.state.session.name || global.state.session.id)) || ''
+        by: (eesState().session && (eesState().session.name || eesState().session.id)) || ''
       });
       await audit('import', importId, KH._lastFileName + ' / ' + total);
       KH.cache.loadedAt = 0;
       status.style.color = 'var(--ok)';
       status.textContent = (langIsAr() ? 'تم استيراد ' : 'Imported ') + total + (langIsAr() ? ' سجلًا.' : ' records.');
-      setTimeout(() => { if (global.routeRender) global.routeRender(); }, 800);
+      setTimeout(() => { if (typeof global.routeRender === "function") global.routeRender(); else if (typeof routeRender === "function") routeRender(); }, 800);
     } catch (e) {
       console.error(e);
       status.style.color = 'var(--bad)';
@@ -6293,7 +6326,7 @@ async function finishExam(){
   }
 
   // ---------- utils ----------
-  function langIsAr() { return (global.lang || 'ar') === 'ar'; }
+  function langIsAr() { return eesLang() === 'ar'; }
   function Tsafe(k) { return (typeof global.T === 'function') ? global.T(k) : k; }
   function escapeHtml(s) {
     return String(s == null ? '' : s)
@@ -6319,7 +6352,7 @@ async function finishExam(){
   async function importSeedJson(url) {
     const res = await fetch(url);
     const data = await res.json();
-    const importId = (global.uid && global.uid()) || ('seed_' + Date.now());
+    const importId = ((typeof global.uid === "function" ? global.uid() : (typeof uid === "function" ? uid() : ("id_" + Date.now())))) || ('seed_' + Date.now());
     const records = (data.records || []).map(r => ({
       ...r,
       searchText: normalizeAr((r.title || '') + ' ' + (r.body || '')),
@@ -6329,7 +6362,7 @@ async function finishExam(){
     }));
     await batchWrite('knowledge_records', records);
     for (const sh of (data.sheets || [])) {
-      await global.db.collection('knowledge_sheets').doc(sh.id).set({
+      await eesDb().collection('knowledge_sheets').doc(sh.id).set({
         name: sh.name,
         recordCount: sh.recordCount || 0,
         updatedAt: Date.now(),
