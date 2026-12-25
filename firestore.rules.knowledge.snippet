@@ -1,0 +1,37 @@
+// ============================================================
+// Knowledge Hub — Firestore Rules SNIPPET
+// أضِف هذا المقطع إلى قواعد مشروع employee-exam-system
+// ملاحظة: التطبيق الحالي يعتمد جلسة ID محلية وليس Firebase Auth دائمًا.
+// في التطوير يمكن الإبقاء على allow read, write بحذر.
+# قبل Production: اربط المصادقة أو بوابة Backend.
+// ============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ----- مجموعات مركز المعرفة (منفصلة عن نظام الاختبارات) -----
+    match /knowledge_records/{id} {
+      allow read: if true;
+      allow create, update: if true;
+      allow delete: if true;
+    }
+    match /knowledge_sheets/{id} {
+      allow read, write: if true;
+    }
+    match /knowledge_synonyms/{id} {
+      allow read, write: if true;
+    }
+    match /knowledge_imports/{id} {
+      allow read, write: if true;
+    }
+    match /knowledge_audit_logs/{id} {
+      allow read, write: if true;
+    }
+    match /knowledge_permissions/{id} {
+      allow read, write: if true;
+    }
+
+    // ----- باقي قواعد نظام الاختبارات تبقى كما هي -----
+  }
+}
